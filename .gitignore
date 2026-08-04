@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+package-lock.json
+
+# next
+.next/
+out/
+next-env.d.ts
+
+# environment
+.env
+.env.*
+!.env.example
+
+# scratch screenshots written by the verify scripts at the repo root.
+# Real site images live in public/img and are tracked.
+/*.png
+
+# os
+.DS_Store
+Thumbs.db
