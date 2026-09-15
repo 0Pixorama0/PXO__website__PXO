@@ -32,6 +32,52 @@ import {
 
 const OWNER = { name: "Ananya Rao", first: "Ananya", role: "Admin", initials: "AR" };
 
+/* Illustrated avatar for the demo owner. Inline SVG so it stays crisp at
+   22px and themes with the mock; the eyes blink on a slow loop. */
+function GirlAvatar() {
+  return (
+    <span className="mock__av mock__av--art" role="img" aria-label={OWNER.name}>
+      <svg viewBox="0 0 40 40" width="100%" height="100%">
+        <defs>
+          <linearGradient id="avBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#ece7ff" />
+            <stop offset="1" stopColor="#d9cdfd" />
+          </linearGradient>
+          <clipPath id="avClip">
+            <circle cx="20" cy="20" r="20" />
+          </clipPath>
+        </defs>
+        <g clipPath="url(#avClip)">
+          <rect width="40" height="40" fill="url(#avBg)" />
+          {/* hair, back layer */}
+          <path d="M8.5 23c0-9.5 5-16 11.5-16s11.5 6.5 11.5 16v13h-23z" fill="#3a2418" />
+          {/* top */}
+          <path d="M5 41c1.2-7.5 7.2-11 15-11s13.8 3.5 15 11z" fill="#7c3aed" />
+          <path d="M16.5 30.2c1 1.6 2.2 2.4 3.5 2.4s2.5-.8 3.5-2.4" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth=".9" />
+          {/* neck */}
+          <rect x="17" y="24" width="6" height="7" rx="2.5" fill="#e2a780" />
+          {/* face */}
+          <ellipse cx="20" cy="19.2" rx="7.1" ry="8" fill="#f3c6a3" />
+          {/* earrings */}
+          <circle cx="12.8" cy="22" r=".9" fill="#f5b83d" />
+          <circle cx="27.2" cy="22" r=".9" fill="#f5b83d" />
+          {/* fringe */}
+          <path d="M12.6 17.6c.6-6.2 4.4-9.6 8-9.6 4.4 0 7.4 3.6 7.1 9-3.3-.9-6.4-3-7.9-5.8-1.5 3-3.9 5.2-7.2 6.4z" fill="#3a2418" />
+          {/* eyes (blink) */}
+          <g className="mock__av-eyes" fill="#2a1a12">
+            <ellipse cx="17.2" cy="19.8" rx="1" ry="1.15" />
+            <ellipse cx="22.8" cy="19.8" rx="1" ry="1.15" />
+          </g>
+          {/* cheeks + smile */}
+          <circle cx="15.4" cy="22.6" r="1.3" fill="#f59a9a" opacity=".45" />
+          <circle cx="24.6" cy="22.6" r="1.3" fill="#f59a9a" opacity=".45" />
+          <path d="M18.1 23.3c1.1 1 2.7 1 3.8 0" fill="none" stroke="#b25e45" strokeWidth=".85" strokeLinecap="round" />
+        </g>
+      </svg>
+    </span>
+  );
+}
+
 const SIDE = [
   { id: "overview", label: "Overview", icon: Window },
   { id: "analytics", label: "Analytics", icon: Activity },
@@ -605,7 +651,7 @@ export function AppMock() {
         })}
 
         <div className="mock__user">
-          <span className="mock__av">{OWNER.initials}</span>
+          <GirlAvatar />
           <span>
             <b>{OWNER.name}</b>
             <i>{OWNER.role}</i>
