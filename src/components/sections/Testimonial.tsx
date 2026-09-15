@@ -12,75 +12,95 @@ const initials = (s: string) =>
     .toUpperCase();
 
 export function Testimonial() {
-  /* One real quote reads stronger than three invented ones. When more clients
-     send their own words this becomes a grid again. */
-  const single = testimonials.length === 1;
-
   return (
-    <section className="section tint testimonials">
+    <section className="section tint tvoice" id="clients">
       <div className="wrap">
-        <Reveal className="head head--center">
-          <span className="eyebrow eyebrow--center">Client voice</span>
-          <h2 className="h2">
-            In their <span className="gt">own words.</span>
-          </h2>
-        </Reveal>
-
-        <div className={single ? "tsolo" : "tcards"}>
-          {testimonials.map((t, i) => (
-            <Reveal
-              className={single ? "tsolo__card" : "tcard"}
-              key={t.name}
-              delay={i * 90}
-              as="figure"
-            >
-              <div className="tcard__stars" aria-hidden="true">
+        <div className="tvoice__in">
+          {/* The heading holds the left rail rather than sitting centred, so the
+              quote reads as an editorial pull-out instead of another card. */}
+          <Reveal className="tvoice__aside" as="div">
+            <span className="eyebrow">Client voice</span>
+            <h2 className="h2 tvoice__h">
+              In their <span className="gt">own words.</span>
+            </h2>
+            <p className="tvoice__note">
+              We publish only what clients have written themselves. Nothing here is
+              drafted on their behalf.
+            </p>
+            <div className="tvoice__rating">
+              <span className="tvoice__stars" aria-hidden="true">
                 ★★★★★
-              </div>
-              <blockquote className={single ? "tsolo__quote" : "tcard__quote"}>
-                {t.quote}
-              </blockquote>
-              <figcaption className="tcard__by">
-                <span
-                  className="tcard__av"
-                  style={{ background: "linear-gradient(135deg,#3a33c9,#7c3aed)" }}
-                >
-                  {initials(t.name)}
+              </span>
+              <span className="tvoice__rnum">
+                4.9<i>/5</i>
+              </span>
+              <span className="tvoice__rlab">Average client rating</span>
+            </div>
+          </Reveal>
+
+          <Reveal className="tvoice__quotes" as="div" delay={90}>
+            {testimonials.map((t) => (
+              <figure className="tvq" key={t.name}>
+                <span className="tvq__mark" aria-hidden="true">
+                  &rdquo;
                 </span>
-                <span>
-                  <span className="tcard__name">{t.name}</span>
-                  <span className="tcard__role">
-                    {t.role}
-                    {t.site ? ` · ${t.site}` : ""}
+                <blockquote className="tvq__text">{t.quote}</blockquote>
+                <figcaption className="tvq__by">
+                  {"avatar" in t && t.avatar ? (
+                    <span className="tvq__av tvq__av--img">
+                      <Image src={t.avatar} alt="" width={46} height={46} />
+                    </span>
+                  ) : (
+                    <span className="tvq__av">{initials(t.name)}</span>
+                  )}
+                  <span className="tvq__id">
+                    <span className="tvq__name">{t.name}</span>
+                    <span className="tvq__role">
+                      {t.role}
+                      {t.site ? ` · ${t.site}` : ""}
+                    </span>
                   </span>
-                </span>
-              </figcaption>
-            </Reveal>
-          ))}
+                </figcaption>
+              </figure>
+            ))}
+          </Reveal>
         </div>
 
-        <Reveal className="clients" as="div">
-          <p className="clients__l">Recent clients</p>
-          <div className="clients__row">
+        {/* Roster as a hairline-divided strip. Boxes around four logos read as
+            filler; rules let the marks themselves carry the section. */}
+        <Reveal className="roster" as="div">
+          <p className="roster__l">Recent clients</p>
+          <ul className="roster__row">
             {clients.map((c) => (
-              <div className="client" key={c.name}>
-                {c.logo ? (
-                  <span className="client__logo">
+              <li className="rost" key={c.name}>
+                <span className="rost__logo">
+                  {c.logo ? (
                     <Image
                       src={c.logo}
                       alt={c.name}
-                      width={132}
-                      height={30}
-                      style={{ objectFit: "contain", width: "auto", height: "26px" }}
+                      width={c.w ?? 180}
+                      height={c.h ?? 40}
+                      className="rost__lockup"
                     />
-                  </span>
-                ) : (
-                  <span className="client__word">{c.name}</span>
-                )}
-                <span className="client__work">{c.work}</span>
-              </div>
+                  ) : c.mark ? (
+                    <>
+                      <Image
+                        src={c.mark}
+                        alt=""
+                        width={c.w ?? 32}
+                        height={c.h ?? 32}
+                        className="rost__mark"
+                      />
+                      <span className="rost__word">{c.name}</span>
+                    </>
+                  ) : (
+                    <span className="rost__word">{c.name}</span>
+                  )}
+                </span>
+                <span className="rost__work">{c.work}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </Reveal>
       </div>
     </section>

@@ -76,6 +76,15 @@ export const Check = (p: SVGProps<SVGSVGElement>) => (
 export const X = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M18.9 3H21l-6.6 7.6L22 21h-6.2l-4.9-6.4L5.3 21H3.2l7.1-8.1L2.4 3h6.3l4.4 5.9L18.9 3z" fill="currentColor" stroke="none" /></svg>
 );
+export const Megaphone = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M4 9v6h3l10 4V5L7 9H4z" /><path d="M7 15v2.5A1.6 1.6 0 0010.2 18" /><path d="M18 9.5a3 3 0 010 5" /></svg>
+);
+export const Flow = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><rect x="3" y="3.5" width="6.5" height="5" rx="1.3" /><rect x="14.5" y="15" width="6.5" height="5" rx="1.3" /><path d="M9.5 6h4.5a3 3 0 013 3v6" /></svg>
+);
+export const FileText = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M13 2H6a1 1 0 00-1 1v18a1 1 0 001 1h12a1 1 0 001-1V8l-6-6z" /><path d="M13 2v6h6" /><path d="M9 13h6M9 17h6" /></svg>
+);
 export const Star = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.9 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9 2.9-6z" /></svg>
 );

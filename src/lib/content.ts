@@ -20,7 +20,7 @@ export const site = {
 /* Root-relative so they still resolve from /blog and /blog/[slug]. */
 export const nav = [
   { label: "Services", href: "/#capabilities", menu: true },
-  { label: "Work", href: "/#work" },
+  { label: "Products", href: "/products" },
   { label: "Process", href: "/#method" },
   { label: "About", href: "/#company" },
   { label: "Blog", href: "/blog" },
@@ -156,69 +156,6 @@ export const capabilities: Capability[] = [
   },
 ];
 
-export type CaseStudy = {
-  id: string;
-  sector: string;
-  discipline: string;
-  title: string;
-  summary: string;
-  image: string;
-  imageAlt: string;
-  metrics: { value: string; label: string }[];
-  stack: string[];
-};
-
-export const work: CaseStudy[] = [
-  {
-    id: "core-banking",
-    sector: "Financial Services",
-    discipline: "Cloud & Platform",
-    title: "Re-architected a core payments platform to deploy 8× more often, with zero unplanned downtime.",
-    summary:
-      "A regional payments provider was shipping quarterly and firefighting every release. We rebuilt the platform on a cloud-native foundation with progressive delivery and full observability, so engineers ship safely, daily.",
-    image: "/img/circuit.jpg",
-    imageAlt: "Macro photograph of a dense circuit board representing platform infrastructure",
-    metrics: [
-      { value: "8×", label: "Deployment frequency" },
-      { value: "−42%", label: "Cloud run-cost" },
-      { value: "99.98%", label: "Platform uptime" },
-    ],
-    stack: ["Kubernetes", "Terraform", "Go", "ArgoCD", "OpenTelemetry"],
-  },
-  {
-    id: "ai-intelligence",
-    sector: "SaaS & Technology",
-    discipline: "AI & Data Intelligence",
-    title: "Turned a data lake into a real-time intelligence layer that shipped its first AI feature in six weeks.",
-    summary:
-      "Rich data, no leverage. We built a governed lakehouse and a guard-railed retrieval layer, then embedded an LLM assistant into the product, measurably lifting activation without compromising privacy.",
-    image: "/img/network.jpg",
-    imageAlt: "Earth at night from orbit, city lights forming a global network",
-    metrics: [
-      { value: "6 wks", label: "To first AI feature" },
-      { value: "−63%", label: "Change-failure rate" },
-      { value: "+31%", label: "Feature activation" },
-    ],
-    stack: ["Snowflake", "dbt", "LangChain", "Anthropic", "Vector DB"],
-  },
-  {
-    id: "zero-trust",
-    sector: "Healthcare & Life Sciences",
-    discipline: "Cybersecurity & Trust",
-    title: "Moved a compliance-heavy platform to zero-trust and made the audit a by-product of the pipeline.",
-    summary:
-      "Security was a manual, end-of-cycle scramble. We designed a zero-trust architecture, automated evidence collection, and hardened the delivery pipeline, so SOC 2 and ISO 27001 readiness became continuous.",
-    image: "/img/code.jpg",
-    imageAlt: "Streams of code representing continuous security verification",
-    metrics: [
-      { value: "SOC 2", label: "Continuous readiness" },
-      { value: "−78%", label: "Mean time to remediate" },
-      { value: "0", label: "Critical findings at audit" },
-    ],
-    stack: ["Zero-Trust", "OAuth / OIDC", "Vault", "SIEM", "ISO 27001"],
-  },
-];
-
 export const method = [
   {
     n: "1",
@@ -327,15 +264,60 @@ export const testimonials = [
     name: "Amelia Downie",
     role: "Land Healing Practitioner",
     site: "ameliadownie.com.au",
+    avatar: "/img/clients/amelia.png",
   },
 ];
 
-/* Clients we can name. BVIVE has a supplied mark; the others are set in type
-   until a logo file arrives. */
-export const clients = [
-  { name: "BVIVE", logo: "/img/clients/bvive.png", work: "Payment recovery platform" },
-  { name: "Amelia Downie", work: "Website and SEO" },
-  { name: "NZ Gateways", work: "Platform engagement" },
+/* Clients we can name. `logo` is a full lockup that stands on its own;
+   `mark` is a symbol only, so the name is set beside it in type. Anyone
+   without either is set in type until a usable file arrives. */
+export type Client = {
+  name: string;
+  work: string;
+  logo?: string;
+  mark?: string;
+  /* Intrinsic pixel size of the file, so Next can reserve the box and the
+     roster never shifts while logos decode. */
+  w?: number;
+  h?: number;
+};
+
+export const clients: Client[] = [
+  {
+    name: "BVIVE",
+    work: "Payment recovery platform",
+    logo: "/img/clients/bvive.png",
+    w: 1780,
+    h: 399,
+  },
+  {
+    name: "Gateways",
+    work: "Platform support and development",
+    logo: "/img/clients/gateways.png",
+    w: 696,
+    h: 83,
+  },
+  {
+    name: "New Zealand Gateway",
+    work: "Education platform",
+    logo: "/img/clients/nzgateway.png",
+    w: 592,
+    h: 160,
+  },
+  {
+    name: "Wingwaves",
+    work: "Website and product catalogue",
+    mark: "/img/clients/wingwaves.svg",
+    w: 128,
+    h: 128,
+  },
+  {
+    name: "Amelia Downie",
+    work: "Website and SEO",
+    mark: "/img/clients/amelia.png",
+    w: 256,
+    h: 244,
+  },
 ];
 
 export const socialProof = [
@@ -343,4 +325,126 @@ export const socialProof = [
   { value: "4.9/5", label: "Client satisfaction" },
   { value: "92%", label: "Expand after project one" },
   { value: "99.98%", label: "SLA-backed uptime" },
+];
+
+/* Our own products. PXO AI is in active development — copy stays high-level and
+   honest (no invented metrics) until the product team confirms specifics. */
+export const productHero = {
+  eyebrow: "Pixorama Products",
+  name: "PXO AI",
+  status: "In active development",
+  tagline: "AI voice agents that sound human and get real work done.",
+  description:
+    "PXO AI is our platform for designing, deploying, and operating AI voice and chat agents — held to the same reliability, security, and observability standard as every Pixorama build. Early-access partners are shaping the roadmap with us.",
+};
+
+export const productFeatures = [
+  {
+    title: "Natural, real-time voice",
+    body: "Low-latency, human-sounding conversations that handle interruptions and context, not rigid scripts.",
+  },
+  {
+    title: "One console for every agent",
+    body: "Design, version, and deploy agents across web, phone, and apps from a single dashboard.",
+  },
+  {
+    title: "Grounded in your data",
+    body: "Retrieval and guardrails keep answers accurate, on-brand, and inside policy.",
+  },
+  {
+    title: "Observability on every call",
+    body: "Transcripts, analytics, and quality scoring so you can see and improve what agents actually do.",
+  },
+  {
+    title: "Secure by default",
+    body: "Zero-trust architecture, encryption, and data controls aligned to SOC 2 and ISO 27001 practices.",
+  },
+  {
+    title: "Yours to own",
+    body: "Export your data and keep full ownership. No lock-in — the Pixorama way.",
+  },
+];
+
+/* Questions phrased the way prospects and AI assistants actually ask them.
+   Answers stay factual and mirror the rest of the site. Also emitted as
+   FAQPage structured data (see JsonLd). */
+export const faqs = [
+  {
+    q: "What does Pixorama do?",
+    a: "Pixorama is an engineering-led software company. We design, build, and operate cloud platforms, AI and data products, mobile apps, and security-hardened systems for enterprises and funded startups. In short: we turn an idea or a stalled roadmap into shipped, scalable software you own.",
+  },
+  {
+    q: "Can you build AI into our product?",
+    a: "Yes. We build production-grade AI features on top of your data: LLM assistants and copilots, retrieval-augmented generation (RAG), agents, and machine-learning models, all with guardrails, evaluation, and monitoring. We start from the outcome and the data, not the demo, so what ships is safe and measurable.",
+  },
+  {
+    q: "Do you build mobile apps for iOS and Android?",
+    a: "We do. We take a mobile product from written specification to a signed build in both stores, native in Swift and Kotlin or cross-platform with React Native or Flutter. Every app is laid out properly for tablets rather than stretched, with offline-first data, push, deep links, and in-app payments where needed.",
+  },
+  {
+    q: "How do you keep software secure and compliant?",
+    a: "Security is engineered in, not bolted on. We use zero-trust architecture, automate evidence collection, and harden the delivery pipeline so SOC 2 and ISO 27001 readiness becomes continuous rather than an end-of-cycle scramble. Compliance ends up being a by-product of how we build.",
+  },
+  {
+    q: "What industries do you work with?",
+    a: "We work across regulated, high-stakes sectors: financial services, healthcare and life sciences, retail and eCommerce, logistics and mobility, SaaS and technology, public sector, energy and utilities, and education. Our discovery process gets us productive in a new domain quickly.",
+  },
+  {
+    q: "How do engagements and pricing work?",
+    a: "Choose the model that fits your stage: outcome-based fixed-scope projects, a dedicated squad embedded in your roadmap, specialist augmentation for a critical capability, or advisory and architecture reviews. Every model is staffed with senior people and run against clear, measurable outcomes. We scope and price each engagement to the outcome you need.",
+  },
+  {
+    q: "How quickly can you start delivering?",
+    a: "Fast, and safely. Engagements are senior-led from day one with no ramp-up tax, and we ship a production increment inside the first fortnight, then keep shipping in short cycles with the engineering controls that keep velocity from breaking things.",
+  },
+  {
+    q: "Do we own the code and the IP?",
+    a: "Completely. You get full ownership of the code, infrastructure, and documentation, with handover designed in from the start. There is no lock-in by obscurity, so your own team can run and extend what we build.",
+  },
+  {
+    q: "Where is Pixorama based, and do you work remotely?",
+    a: "We are remote-first and senior-led, with distributed teams that align to your time zone and work with clients across regions. Founded in 2022, we operate as a hands-on engineering partner rather than a body shop.",
+  },
+];
+
+/* Our own products, shown as a card grid on /products.
+   Copy stays factual: EchoMind is described from its own README, and the
+   Inspector is kept high-level because it is still in build. */
+export type Product = {
+  id: string;
+  name: string;
+  tag: string;
+  status: string;
+  blurb: string;
+  visual: "dash" | "phone" | "check";
+};
+
+export const products: Product[] = [
+  {
+    id: "pxo-ai",
+    name: "PXO AI",
+    tag: "AI platform",
+    status: "In active development",
+    blurb:
+      "Design, deploy and operate AI voice and chat agents from one console, with retrieval, guardrails and per-call observability built in.",
+    visual: "dash",
+  },
+  {
+    id: "echomind",
+    name: "EchoMind",
+    tag: "Mobile app",
+    status: "iOS and Android",
+    blurb:
+      "A private AI journal with safe insights. Reflect, spot patterns and get a weekly summary, with a safety classifier on every entry. Not a therapist or a crisis service.",
+    visual: "phone",
+  },
+  {
+    id: "ai-device-inspector",
+    name: "AI Device Inspector",
+    tag: "Inspection platform",
+    status: "In build",
+    blurb:
+      "AI-assisted device inspection, from capture and grading through to a signed report, with a full audit trail behind every decision.",
+    visual: "check",
+  },
 ];

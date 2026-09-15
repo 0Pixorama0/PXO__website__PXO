@@ -17,12 +17,19 @@ export function Methodology() {
         </Reveal>
 
         <InView className="method__track">
-          <div className="method__line" style={{ ["--p" as string]: 1 }}>
+          {/* Draws left to right on entry; each dot lights as the line reaches it. */}
+          <div className="method__line" aria-hidden="true">
             <span />
           </div>
           <div className="method__steps">
             {method.map((m, i) => (
-              <Reveal as="div" className="mstep" key={m.n} delay={i * 90}>
+              <Reveal
+                as="div"
+                className="mstep"
+                key={m.n}
+                delay={i * 90}
+                style={{ ["--i" as string]: i }}
+              >
                 <div className="mstep__dot">{m.n}</div>
                 <div>
                   <h3 className="mstep__name">{m.name}</h3>

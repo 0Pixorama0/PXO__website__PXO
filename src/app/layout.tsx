@@ -25,26 +25,57 @@ export const metadata: Metadata = {
   description:
     "Pixorama designs, builds, and operates cloud, AI, and security platforms that turn complex business goals into shipped, scalable software. Senior-only teams, outcomes not hours.",
   keywords: [
+    "AI software development",
+    "custom software development company",
     "software engineering firm",
     "cloud platform engineering",
     "AI & data intelligence",
-    "cybersecurity",
+    "mobile app development",
     "product engineering",
     "Pixorama",
   ],
+  applicationName: "Pixorama",
+  authors: [{ name: "Pixorama", url: "https://pixoramagroup.com" }],
+  creator: "Pixorama",
+  publisher: "Pixorama",
+  category: "technology",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     title: "Pixorama · We build AI-powered software that scales your business",
     description:
       "Cloud, AI, and security platforms. Shipped fast, run reliably, built to be handed back to you.",
     url: "https://pixoramagroup.com",
     siteName: "Pixorama",
+    locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Pixorama — We build AI-powered software that scales your business",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Pixorama",
+    title: "Pixorama · We build AI-powered software that scales your business",
     description:
       "Engineering the software backbone of ambitious enterprises. Cloud · AI · Security.",
+    images: ["/og.png"],
   },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],

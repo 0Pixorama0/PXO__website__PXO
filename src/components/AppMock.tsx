@@ -1,24 +1,45 @@
 "use client";
 
 /* ============================================================
-   The product mock that carries the hero.
+   The product mock that carries the hero and the /products page.
 
    Built as markup rather than a screenshot: it stays sharp on any
    display, themes from the same tokens as the rest of the site,
    costs nothing to load, and — because it is real DOM — the sidebar
-   actually works. A visitor can click through six views instead of
-   staring at a still image.
+   actually works.
+
+   Every screen composes a different layout (bars, cards, a flow,
+   toggles, charts) so clicking through feels like a real product
+   rather than one template repeated eleven times.
    ============================================================ */
 
 import { useState } from "react";
 import { LogoSquare } from "./Logo";
-import { Activity, Check, Cpu, Database, Refresh, Shield, Window } from "./Icons";
+import {
+  Activity,
+  Check,
+  Cpu,
+  Database,
+  FileText,
+  Flow,
+  Mail,
+  Megaphone,
+  Refresh,
+  Shield,
+  Users,
+  Window,
+} from "./Icons";
 
 const OWNER = { name: "Ananya Rao", first: "Ananya", role: "Admin", initials: "AR" };
 
 const SIDE = [
   { id: "overview", label: "Overview", icon: Window },
   { id: "analytics", label: "Analytics", icon: Activity },
+  { id: "leads", label: "Leads", icon: Users },
+  { id: "campaign", label: "Campaign", icon: Megaphone },
+  { id: "email", label: "Email Template", icon: Mail },
+  { id: "quotation", label: "Quotation", icon: FileText },
+  { id: "workflow", label: "Workflow", icon: Flow },
   { id: "projects", label: "Projects", icon: Database },
   { id: "models", label: "AI Models", icon: Cpu },
   { id: "security", label: "Security", icon: Shield },
@@ -28,18 +49,84 @@ const SIDE = [
 const HEAD: Record<string, { title: string; note: string }> = {
   overview: { title: `Welcome back, ${OWNER.first}`, note: "Here’s what’s happening with your platform today." },
   analytics: { title: "Analytics", note: "Traffic, latency and error rate across every service." },
+  leads: { title: "Leads", note: "Your pipeline from first touch to closed-won." },
+  campaign: { title: "Campaigns", note: "Every campaign in flight, and how it’s performing." },
+  email: { title: "Email Templates", note: "Reusable templates and how they’re landing." },
+  quotation: { title: "Quotations", note: "Quotes sent, accepted, and awaiting a decision." },
+  workflow: { title: "Workflows", note: "Automations doing the repetitive work for you." },
   projects: { title: "Projects", note: "Everything currently building, staging or live." },
   models: { title: "AI Models", note: "Which models answer, and what they cost to run." },
   security: { title: "Security", note: "Posture, controls and the last audit result." },
   settings: { title: "Settings", note: "Workspace defaults applied to every project." },
 };
 
-const TILES = [
-  { label: "Active Users", value: "12,458", delta: "+12.5%" },
-  { label: "API Requests", value: "128,672", delta: "+18.7%" },
-  { label: "System Uptime", value: "99.98%", delta: "+0.02%" },
-  { label: "Active Projects", value: "24", delta: "+4" },
-];
+type Tile = { label: string; value: string; delta?: string };
+type Row = { name: string; meta?: string; when?: string; state?: string; value?: string };
+type Bar = { name: string; pct: number; value: string };
+type Card = { title: string; meta: string; tag: string; pct?: number };
+
+const TILES: Record<string, Tile[]> = {
+  overview: [
+    { label: "Active Users", value: "12,458", delta: "+12.5%" },
+    { label: "API Requests", value: "128,672", delta: "+18.7%" },
+    { label: "System Uptime", value: "99.98%", delta: "+0.02%" },
+    { label: "Active Projects", value: "24", delta: "+4" },
+  ],
+  analytics: [
+    { label: "Requests / min", value: "4,120", delta: "+6.4%" },
+    { label: "p95 latency", value: "184 ms", delta: "−12 ms" },
+    { label: "Error rate", value: "0.04%", delta: "−0.01%" },
+    { label: "Cache hit", value: "94.2%", delta: "+1.8%" },
+  ],
+  leads: [
+    { label: "New leads", value: "342", delta: "+18%" },
+    { label: "Qualified", value: "128", delta: "+11%" },
+    { label: "Win rate", value: "24%", delta: "+3%" },
+    { label: "Pipeline", value: "$1.2M", delta: "+15%" },
+  ],
+  campaign: [
+    { label: "Active", value: "8", delta: "+2" },
+    { label: "Reach", value: "248K", delta: "+14%" },
+    { label: "Click-through", value: "4.6%", delta: "+0.5%" },
+    { label: "Conversions", value: "1,204", delta: "+9%" },
+  ],
+  email: [
+    { label: "Templates", value: "24", delta: "+3" },
+    { label: "Avg. open", value: "41%", delta: "+2.4%" },
+    { label: "Avg. click", value: "6.2%", delta: "+0.8%" },
+    { label: "Sent (30d)", value: "128K", delta: "+12%" },
+  ],
+  quotation: [
+    { label: "Open quotes", value: "18", delta: "+4" },
+    { label: "Sent (30d)", value: "46", delta: "+9%" },
+    { label: "Accepted", value: "62%", delta: "+5%" },
+    { label: "Value", value: "$684K", delta: "+12%" },
+  ],
+  workflow: [
+    { label: "Active", value: "12", delta: "+3" },
+    { label: "Runs today", value: "3,480", delta: "+7%" },
+    { label: "Success", value: "99.2%", delta: "+0.3%" },
+    { label: "Time saved", value: "320h", delta: "+22%" },
+  ],
+  projects: [
+    { label: "Total", value: "24", delta: "+4" },
+    { label: "Live", value: "16" },
+    { label: "Staging", value: "5" },
+    { label: "Build", value: "3" },
+  ],
+  models: [
+    { label: "Requests", value: "8,682", delta: "+6%" },
+    { label: "Avg latency", value: "420 ms", delta: "−18 ms" },
+    { label: "Cost MTD", value: "$3,240", delta: "−12%" },
+    { label: "Cache hit", value: "71%", delta: "+3%" },
+  ],
+  security: [
+    { label: "Posture score", value: "96" },
+    { label: "Open findings", value: "0" },
+    { label: "MFA coverage", value: "100%" },
+    { label: "Last audit", value: "Feb ’26" },
+  ],
+};
 
 const MODELS = [
   { name: "Claude Opus 5", pct: 68, colour: "var(--violet)" },
@@ -47,38 +134,111 @@ const MODELS = [
   { name: "Others", pct: 10, colour: "var(--magenta)" },
 ];
 
-const DEPLOYS = [
+const DEPLOYS: Row[] = [
   { name: "Customer Insights Platform", meta: "v2.4.0 · Production", when: "May 18, 2026" },
   { name: "AI Recommendation Engine", meta: "v1.8.3 · Production", when: "May 17, 2026" },
   { name: "Workflow Automation System", meta: "v3.2.1 · Staging", when: "May 16, 2026" },
 ];
 
-const PROJECTS = [
-  { name: "Customer Insights Platform", meta: "12 services · AWS eu-west-1", state: "Live" },
-  { name: "AI Recommendation Engine", meta: "6 services · GCP europe-west4", state: "Live" },
-  { name: "Workflow Automation System", meta: "9 services · Azure northeurope", state: "Staging" },
-  { name: "Partner Billing Gateway", meta: "4 services · AWS ap-south-1", state: "Build" },
+const CONTROLS: Row[] = [
+  { name: "SOC 2 Type II", meta: "Audited Feb 2026 · no exceptions", state: "Passing" },
+  { name: "Encryption at rest", meta: "AES-256-GCM across all stores", state: "Passing" },
+  { name: "SSO and SCIM", meta: "Okta, Entra ID, Google Workspace", state: "Passing" },
 ];
 
-const CONTROLS = [
-  { name: "SOC 2 Type II", meta: "Audited Feb 2026 · no exceptions" },
-  { name: "Encryption at rest", meta: "AES-256-GCM across all stores" },
-  { name: "SSO and SCIM", meta: "Okta, Entra ID, Google Workspace" },
-  { name: "Secrets rotation", meta: "Automated, 30-day cycle" },
-];
-
-const SETTINGS = [
+const SETTINGS: Row[] = [
   { name: "Default region", value: "eu-west-1" },
-  { name: "Deployment approval", value: "Two reviewers" },
-  { name: "Model routing", value: "Cost-aware" },
   { name: "Log retention", value: "90 days" },
 ];
+
+const LEADS: Row[] = [
+  { name: "Northwind Traders", meta: "Website · Priya S.", state: "Qualified" },
+  { name: "Globex Ltd", meta: "LinkedIn · Priya S.", state: "Won" },
+  { name: "Acme Corp", meta: "Referral · Dev M.", state: "New" },
+];
+
+const CAMPAIGNS: Row[] = [
+  { name: "Spring Product Launch", meta: "Email · 42,800 sent", state: "Live" },
+  { name: "Webinar: Scaling AI", meta: "LinkedIn + Email", state: "Live" },
+  { name: "Q3 Nurture Sequence", meta: "Multi-channel", state: "Scheduled" },
+];
+
+const QUOTES: Row[] = [
+  { name: "#1042 · Acme Corp", meta: "Valid to Jun 30", value: "$48,000", state: "Sent" },
+  { name: "#1041 · Globex Ltd", meta: "Signed May 14", value: "$126,000", state: "Accepted" },
+  { name: "#1039 · Initech", meta: "Awaiting review", value: "$32,500", state: "Draft" },
+];
+
+const WORKFLOWS: Row[] = [
+  { name: "Trial onboarding", meta: "Signup → 5-email drip", state: "Active" },
+  { name: "Quote follow-up", meta: "Quote sent → reminder in 3 days", state: "Active" },
+  { name: "Churn-risk alert", meta: "Usage drop → notify CSM", state: "Paused" },
+];
+
+/* Bars give stages, splits and coverage one shared visual language. */
+const PIPELINE: Bar[] = [
+  { name: "New", pct: 100, value: "342" },
+  { name: "Qualified", pct: 37, value: "128" },
+  { name: "Proposal", pct: 21, value: "72" },
+  { name: "Won", pct: 9, value: "31" },
+];
+
+const REGIONS: Bar[] = [
+  { name: "Europe", pct: 44, value: "44%" },
+  { name: "North America", pct: 31, value: "31%" },
+  { name: "Asia-Pacific", pct: 18, value: "18%" },
+  { name: "Other", pct: 7, value: "7%" },
+];
+
+const QUOTE_SPLIT: Bar[] = [
+  { name: "Accepted", pct: 62, value: "29" },
+  { name: "Sent", pct: 26, value: "12" },
+  { name: "Draft", pct: 12, value: "5" },
+];
+
+const COVERAGE: Bar[] = [
+  { name: "MFA enrolment", pct: 100, value: "100%" },
+  { name: "Encrypted stores", pct: 100, value: "100%" },
+  { name: "Patch currency", pct: 96, value: "96%" },
+  { name: "Access reviews", pct: 92, value: "92%" },
+];
+
+const TEMPLATE_CARDS: Card[] = [
+  { title: "Welcome & Onboarding", meta: "46% open · 8.2% click", tag: "Lifecycle" },
+  { title: "Product Announcement", meta: "38% open · 5.1% click", tag: "Broadcast" },
+  { title: "Quote & Proposal", meta: "52% open · 11% click", tag: "Sales" },
+  { title: "Re-engagement", meta: "29% open · 4.4% click", tag: "Winback" },
+];
+
+const PROJECT_CARDS: Card[] = [
+  { title: "Customer Insights", meta: "12 services · AWS", tag: "Live", pct: 82 },
+  { title: "AI Recommendations", meta: "6 services · GCP", tag: "Live", pct: 74 },
+  { title: "Workflow Automation", meta: "9 services · Azure", tag: "Staging", pct: 48 },
+  { title: "Partner Billing", meta: "4 services · AWS", tag: "Build", pct: 21 },
+];
+
+const FLOW_STEPS = [
+  { name: "Trigger", note: "New lead" },
+  { name: "Enrich", note: "Company data" },
+  { name: "Assign", note: "Round-robin" },
+  { name: "Notify", note: "Slack + email" },
+];
+
+const TOGGLES = [
+  { name: "Two-reviewer approval", on: true },
+  { name: "Cost-aware model routing", on: true },
+  { name: "Auto-scale staging", on: false },
+];
+
+/* States that read as positive get the green badge; everything else is amber. */
+const POSITIVE = ["Live", "Active", "Won", "Accepted", "Passing", "Success", "Done"];
 
 /* Drawn once rather than randomised, so the marketing shot is identical
    on every render. */
 const SERIES: Record<string, number[]> = {
   overview: [38, 44, 41, 52, 47, 58, 54, 63, 59, 71, 66, 78],
   analytics: [62, 55, 68, 61, 74, 66, 79, 71, 83, 76, 88, 81],
+  campaign: [30, 42, 38, 55, 60, 52, 68, 64, 75, 82, 78, 90],
 };
 
 function curve(values: number[]) {
@@ -159,7 +319,31 @@ function Donut() {
   );
 }
 
-function Rows({ items }: { items: { name: string; meta?: string; when?: string; state?: string; value?: string }[] }) {
+function PanelHead({ title, chip, cta }: { title: string; chip?: string; cta?: string }) {
+  return (
+    <div className="mock__ph">
+      <b>{title}</b>
+      {chip ? <span className="mock__chip">{chip}</span> : null}
+      {cta ? <span className="mock__link">{cta}</span> : null}
+    </div>
+  );
+}
+
+function Tiles({ items }: { items: Tile[] }) {
+  return (
+    <div className="mock__tiles">
+      {items.map((t) => (
+        <div className="mock__tile" key={t.label}>
+          <p className="mock__tl">{t.label}</p>
+          <p className="mock__tv">{t.value}</p>
+          {t.delta ? <span className="mock__delta">{t.delta}</span> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Rows({ items }: { items: Row[] }) {
   return (
     <>
       {items.map((r) => (
@@ -174,7 +358,7 @@ function Rows({ items }: { items: { name: string; meta?: string; when?: string; 
           {r.when ? <span className="mock__depWhen">{r.when}</span> : null}
           {r.value ? <span className="mock__depVal">{r.value}</span> : null}
           {r.state || r.when ? (
-            <span className={`mock__ok ${r.state && r.state !== "Live" ? "is-mid" : ""}`}>
+            <span className={`mock__ok ${r.state && !POSITIVE.includes(r.state) ? "is-mid" : ""}`}>
               <Check width={10} height={10} /> {r.state ?? "Success"}
             </span>
           ) : null}
@@ -184,126 +368,212 @@ function Rows({ items }: { items: { name: string; meta?: string; when?: string; 
   );
 }
 
-function Panel({ view }: { view: string }) {
-  if (view === "analytics") {
-    return (
-      <>
-        <div className="mock__tiles">
-          {[
-            { label: "Requests / min", value: "4,120", delta: "+6.4%" },
-            { label: "p95 latency", value: "184 ms", delta: "−12 ms" },
-            { label: "Error rate", value: "0.04%", delta: "−0.01%" },
-            { label: "Cache hit", value: "94.2%", delta: "+1.8%" },
-          ].map((t) => (
-            <div className="mock__tile" key={t.label}>
-              <p className="mock__tl">{t.label}</p>
-              <p className="mock__tv">{t.value}</p>
-              <span className="mock__delta">{t.delta}</span>
-            </div>
-          ))}
-        </div>
-        <div className="mock__panel">
-          <div className="mock__ph">
-            <b>Throughput</b>
-            <span className="mock__chip">Last 12 hours</span>
-          </div>
-          <Chart id="analytics" />
-        </div>
-      </>
-    );
-  }
-
-  if (view === "projects") {
-    return (
-      <div className="mock__panel">
-        <div className="mock__ph">
-          <b>All projects</b>
-          <span className="mock__link">New project</span>
-        </div>
-        <Rows items={PROJECTS} />
-      </div>
-    );
-  }
-
-  if (view === "models") {
-    return (
-      <div className="mock__row">
-        <div className="mock__panel">
-          <div className="mock__ph">
-            <b>Spend by model</b>
-            <span className="mock__chip">This month</span>
-          </div>
-          <Chart id="overview" />
-        </div>
-        <div className="mock__panel">
-          <div className="mock__ph">
-            <b>AI Model Usage</b>
-          </div>
-          <Donut />
-        </div>
-      </div>
-    );
-  }
-
-  if (view === "security") {
-    return (
-      <div className="mock__panel">
-        <div className="mock__ph">
-          <b>Controls</b>
-          <span className="mock__chip">All passing</span>
-        </div>
-        <Rows items={CONTROLS.map((c) => ({ ...c, state: "Live" }))} />
-      </div>
-    );
-  }
-
-  if (view === "settings") {
-    return (
-      <div className="mock__panel">
-        <div className="mock__ph">
-          <b>Workspace defaults</b>
-          <span className="mock__link">Edit</span>
-        </div>
-        <Rows items={SETTINGS} />
-      </div>
-    );
-  }
-
+function Bars({ title, chip, items }: { title: string; chip?: string; items: Bar[] }) {
   return (
-    <>
-      <div className="mock__tiles">
-        {TILES.map((t) => (
-          <div className="mock__tile" key={t.label}>
-            <p className="mock__tl">{t.label}</p>
-            <p className="mock__tv">{t.value}</p>
-            <span className="mock__delta">{t.delta}</span>
+    <div className="mock__panel">
+      <PanelHead title={title} chip={chip} />
+      <div className="mock__bars">
+        {items.map((b) => (
+          <div className="mock__bar" key={b.name}>
+            <span className="mock__barL">{b.name}</span>
+            <span className="mock__barT">
+              <span className="mock__barF" style={{ width: `${b.pct}%` }} />
+            </span>
+            <span className="mock__barV">{b.value}</span>
           </div>
         ))}
       </div>
-      <div className="mock__row">
-        <div className="mock__panel">
-          <div className="mock__ph">
-            <b>System Performance</b>
-            <span className="mock__chip">This Week</span>
-          </div>
-          <Chart id="overview" />
-        </div>
-        <div className="mock__panel">
-          <div className="mock__ph">
-            <b>AI Model Usage</b>
-          </div>
-          <Donut />
-        </div>
-      </div>
-      <div className="mock__panel">
-        <div className="mock__ph">
-          <b>Recent Deployments</b>
-          <span className="mock__link">View all deployments</span>
-        </div>
-        <Rows items={DEPLOYS} />
-      </div>
-    </>
+    </div>
   );
+}
+
+function Cards({ title, cta, items }: { title: string; cta?: string; items: Card[] }) {
+  return (
+    <div className="mock__panel">
+      <PanelHead title={title} cta={cta} />
+      <div className="mock__cards">
+        {items.map((c) => (
+          <div className="mock__card" key={c.title}>
+            <div className="mock__cardTop">
+              <b>{c.title}</b>
+              <span className="mock__tag">{c.tag}</span>
+            </div>
+            <i>{c.meta}</i>
+            {typeof c.pct === "number" ? (
+              <span className="mock__barT">
+                <span className="mock__barF" style={{ width: `${c.pct}%` }} />
+              </span>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Steps({ title, chip }: { title: string; chip?: string }) {
+  return (
+    <div className="mock__panel">
+      <PanelHead title={title} chip={chip} />
+      <div className="mock__steps">
+        {FLOW_STEPS.map((s, i) => (
+          <div className="mock__step" key={s.name}>
+            <span className="mock__stepN">{i + 1}</span>
+            <b>{s.name}</b>
+            <i>{s.note}</i>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Switches({ title, cta }: { title: string; cta?: string }) {
+  return (
+    <div className="mock__panel">
+      <PanelHead title={title} cta={cta} />
+      {TOGGLES.map((t) => (
+        <div className="mock__tog" key={t.name}>
+          <span>{t.name}</span>
+          <span className={`mock__sw ${t.on ? "is-on" : ""}`}>
+            <i />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ListPanel({ title, cta, items }: { title: string; cta: string; items: Row[] }) {
+  return (
+    <div className="mock__panel">
+      <PanelHead title={title} cta={cta} />
+      <Rows items={items} />
+    </div>
+  );
+}
+
+function Panel({ view }: { view: string }) {
+  switch (view) {
+    case "analytics":
+      return (
+        <>
+          <Tiles items={TILES.analytics} />
+          <div className="mock__panel">
+            <PanelHead title="Throughput" chip="Last 12 hours" />
+            <Chart id="analytics" />
+          </div>
+          <Bars title="Traffic by region" chip="This week" items={REGIONS} />
+        </>
+      );
+
+    case "leads":
+      return (
+        <>
+          <Tiles items={TILES.leads} />
+          <Bars title="Pipeline by stage" chip="This quarter" items={PIPELINE} />
+          <ListPanel title="Recent leads" cta="Add lead" items={LEADS} />
+        </>
+      );
+
+    case "campaign":
+      return (
+        <>
+          <Tiles items={TILES.campaign} />
+          <div className="mock__panel">
+            <PanelHead title="Performance" chip="This quarter" />
+            <Chart id="campaign" />
+          </div>
+          <ListPanel title="Active campaigns" cta="New campaign" items={CAMPAIGNS} />
+        </>
+      );
+
+    case "email":
+      return (
+        <>
+          <Tiles items={TILES.email} />
+          <Cards title="Templates" cta="New template" items={TEMPLATE_CARDS} />
+        </>
+      );
+
+    case "projects":
+      return (
+        <>
+          <Tiles items={TILES.projects} />
+          <Cards title="All projects" cta="New project" items={PROJECT_CARDS} />
+        </>
+      );
+
+    case "quotation":
+      return (
+        <>
+          <Tiles items={TILES.quotation} />
+          <Bars title="Status split" chip="Last 30 days" items={QUOTE_SPLIT} />
+          <ListPanel title="Recent quotations" cta="New quote" items={QUOTES} />
+        </>
+      );
+
+    case "workflow":
+      return (
+        <>
+          <Tiles items={TILES.workflow} />
+          <Steps title="Lead → CRM sync" chip="Most used" />
+          <ListPanel title="Automations" cta="New workflow" items={WORKFLOWS} />
+        </>
+      );
+
+    case "models":
+      return (
+        <>
+          <Tiles items={TILES.models} />
+          <div className="mock__row">
+            <div className="mock__panel">
+              <PanelHead title="Spend by model" chip="This month" />
+              <Chart id="overview" />
+            </div>
+            <div className="mock__panel">
+              <PanelHead title="Model usage" />
+              <Donut />
+            </div>
+          </div>
+        </>
+      );
+
+    case "security":
+      return (
+        <>
+          <Tiles items={TILES.security} />
+          <Bars title="Control coverage" chip="All passing" items={COVERAGE} />
+          <ListPanel title="Controls" cta="View audit" items={CONTROLS} />
+        </>
+      );
+
+    case "settings":
+      return (
+        <>
+          <Switches title="Workspace policy" cta="Edit" />
+          <ListPanel title="Defaults" cta="Manage" items={SETTINGS} />
+        </>
+      );
+
+    default:
+      return (
+        <>
+          <Tiles items={TILES.overview} />
+          <div className="mock__row">
+            <div className="mock__panel">
+              <PanelHead title="System Performance" chip="This Week" />
+              <Chart id="overview" />
+            </div>
+            <div className="mock__panel">
+              <PanelHead title="AI Model Usage" />
+              <Donut />
+            </div>
+          </div>
+          <ListPanel title="Recent Deployments" cta="View all deployments" items={DEPLOYS} />
+        </>
+      );
+  }
 }
 
 export function AppMock() {

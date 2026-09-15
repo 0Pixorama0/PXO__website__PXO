@@ -34,27 +34,33 @@ export function Capabilities() {
 
         <div className="caps__grid">
           <div className="caps__list" role="tablist" aria-label="Capabilities">
-            {capabilities.map((c, i) => (
-              <button
-                key={c.id}
-                role="tab"
-                aria-selected={i === active}
-                className={`caprow ${i === active ? "is-active" : ""}`}
-                onMouseEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                onClick={() => setActive(i)}
-              >
-                <span className="caprow__bar" />
-                <span className="caprow__num">{c.num}</span>
-                <span>
-                  <span className="caprow__name">{c.name}</span>
-                  <span className="caprow__tag">{c.tagline}</span>
-                </span>
-                <span className="caprow__plus">
-                  <Plus />
-                </span>
-              </button>
-            ))}
+            {capabilities.map((c, i) => {
+              const RowIcon = icons[c.id];
+              return (
+                <button
+                  key={c.id}
+                  role="tab"
+                  aria-selected={i === active}
+                  className={`caprow ${i === active ? "is-active" : ""}`}
+                  onMouseEnter={() => setActive(i)}
+                  onFocus={() => setActive(i)}
+                  onClick={() => setActive(i)}
+                >
+                  <span className="caprow__bar" />
+                  <span className="caprow__ico">
+                    <RowIcon />
+                  </span>
+                  <span className="caprow__text">
+                    <span className="caprow__num">{c.num}</span>
+                    <span className="caprow__name">{c.name}</span>
+                    <span className="caprow__tag">{c.tagline}</span>
+                  </span>
+                  <span className="caprow__plus">
+                    <Plus />
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="caps__panel">
@@ -82,8 +88,7 @@ export function Capabilities() {
                 </ul>
 
                 <a href="#contact" className="tlink" style={{ marginTop: 28 }}>
-                  Discuss a {cap.tagline.replace(/\.$/, "").toLowerCase()} engagement{" "}
-                  <ArrowRight className="arw" />
+                  Talk to us about {cap.name} <ArrowRight className="arw" />
                 </a>
               </div>
             </div>

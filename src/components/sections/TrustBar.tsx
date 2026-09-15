@@ -1,8 +1,7 @@
 import { Reveal } from "../Motion";
-import { ShieldCheck, Activity, Star, Refresh, Users } from "../Icons";
+import { Activity, Star, Refresh, Users } from "../Icons";
 
 const items = [
-  { ico: ShieldCheck, value: "SOC 2 · ISO 27001", label: "Aligned security practices" },
   { ico: Activity, value: "99.98% uptime", label: "SLA-backed reliability" },
   { ico: Star, value: "4.9 / 5", label: "Average client rating" },
   { ico: Refresh, value: "100% ownership", label: "Code & IP handed to you" },
