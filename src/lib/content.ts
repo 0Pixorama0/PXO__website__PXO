@@ -335,7 +335,7 @@ export const productHero = {
   status: "In active development",
   tagline: "AI voice agents that sound human and get real work done.",
   description:
-    "PXO AI is our platform for designing, deploying, and operating AI voice and chat agents — held to the same reliability, security, and observability standard as every Pixorama build. Early-access partners are shaping the roadmap with us.",
+    "PXO AI is our platform for designing, deploying, and operating AI voice and chat agents, held to the same reliability, security, and observability standard as every Pixorama build. Early-access partners are shaping the roadmap with us.",
 };
 
 export const productFeatures = [
@@ -361,7 +361,7 @@ export const productFeatures = [
   },
   {
     title: "Yours to own",
-    body: "Export your data and keep full ownership. No lock-in — the Pixorama way.",
+    body: "Export your data and keep full ownership. No lock-in, and no surprises.",
   },
 ];
 

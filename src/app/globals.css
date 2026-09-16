@@ -1827,15 +1827,81 @@ h3 {
   gap: 16px;
 }
 .prodfeat__card {
-  background: var(--paper);
+  position: relative;
+  overflow: hidden;
+  background-color: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   padding: 28px;
-  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease),
+    border-color 0.4s var(--ease);
+}
+
+/* A brand rule draws across the top as each card arrives, left to right
+   across the grid. */
+.prodfeat__card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--grad);
+  background-size: 220% 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease);
+  animation: pfDrift 14s ease-in-out infinite;
+}
+.prodfeat__card.is-in::before { transform: scaleX(1); }
+.prodfeat__card:nth-child(2).is-in::before,
+.prodfeat__card:nth-child(5).is-in::before { transition-delay: 0.1s; }
+.prodfeat__card:nth-child(3).is-in::before,
+.prodfeat__card:nth-child(6).is-in::before { transition-delay: 0.2s; }
+
+/* Ambient light that only warms up under the cursor. */
+.prodfeat__card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    120% 90% at 10% 0%,
+    rgba(124, 58, 237, 0.09),
+    transparent 62%
+  );
+  transition: opacity 0.45s var(--ease);
 }
 .prodfeat__card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-lg);
+  border-color: color-mix(in srgb, var(--violet) 32%, var(--line));
+}
+.prodfeat__card:hover::after { opacity: 1; }
+.prodfeat__card h3 { transition: color 0.3s var(--ease); }
+.prodfeat__card:hover h3 { color: var(--violet); }
+.prodfeat__card p,
+.prodfeat__card h3 { position: relative; z-index: 1; }
+
+/* A very quiet tint cycle, offset per card so the grid breathes rather than
+   pulsing in unison. Alphas stay under 4% so text contrast is untouched. */
+.prodfeat__card { animation: pfTint 18s ease-in-out infinite; }
+.prodfeat__card:nth-child(2) { animation-delay: -3s; }
+.prodfeat__card:nth-child(3) { animation-delay: -6s; }
+.prodfeat__card:nth-child(4) { animation-delay: -9s; }
+.prodfeat__card:nth-child(5) { animation-delay: -12s; }
+.prodfeat__card:nth-child(6) { animation-delay: -15s; }
+.prodfeat__card:hover { animation-play-state: paused; }
+
+@keyframes pfTint {
+  0%, 100% { background-color: var(--paper); }
+  33% { background-color: rgba(124, 58, 237, 0.035); }
+  66% { background-color: rgba(24, 188, 207, 0.03); }
+}
+@keyframes pfDrift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
 }
 .prodfeat__card h3 {
   font-size: 1.12rem;
