@@ -19,7 +19,7 @@ export function Footer() {
           </div>
 
           <div className="footer__col">
-            <h4>Explore</h4>
+            <p>Explore</p>
             {nav.map((n) => (
               <a key={n.href} href={n.href}>
                 {n.label}
@@ -28,7 +28,7 @@ export function Footer() {
           </div>
 
           <div className="footer__col">
-            <h4>Capabilities</h4>
+            <p>Capabilities</p>
             {capabilities.map((c) => (
               <a key={c.id} href="#capabilities">
                 {c.name}
@@ -37,7 +37,7 @@ export function Footer() {
           </div>
 
           <div className="footer__col">
-            <h4>Contact</h4>
+            <p>Contact</p>
             <a href={`mailto:${site.email}`}>{site.email}</a>
             <a href={site.whatsappHref} target="_blank" rel="noreferrer">
               WhatsApp
@@ -47,7 +47,15 @@ export function Footer() {
         </div>
 
         <div className="footer__bottom">
-          <span>© {new Date().getFullYear()} Pixorama · All rights reserved.</span>
+          <span>
+            © {new Date().getFullYear()} Pixorama · All rights reserved.
+            <a className="footer__legal" href="/privacy">
+              Privacy
+            </a>
+            <a className="footer__legal" href="/terms">
+              Terms
+            </a>
+          </span>
           <div className="footer__social">
             <a href={`https://${site.domain}`} aria-label="X / Twitter">
               <X width={18} height={18} />

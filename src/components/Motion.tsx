@@ -26,6 +26,13 @@ function sweep() {
     }
   });
 }
+/* Marks the document once JS is alive, so .reveal only starts hidden when
+   something is actually able to reveal it again. */
+function markJsReveal() {
+  if (typeof document === "undefined") return;
+  document.documentElement.classList.add("js-reveal");
+}
+
 function ensureBound() {
   if (bound || typeof window === "undefined") return;
   bound = true;
@@ -37,6 +44,7 @@ function useReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
   useEffect(() => {
+    markJsReveal();
     const el = ref.current;
     if (!el) return;
     let done = false;

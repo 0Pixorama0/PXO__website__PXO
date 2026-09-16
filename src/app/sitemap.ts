@@ -1,25 +1,44 @@
 import type { MetadataRoute } from "next";
+import { publishedPosts } from "@/lib/blog";
+import { SITE_URL } from "@/lib/site-url";
 
-const base = "https://pixoramagroup.com";
-
-/* Seeded posts that render server-side (see src/lib/blog.ts). Reader-created
-   posts live in the browser only, so they are intentionally not listed. */
-const blogSlugs = [
-  "shipping-mobile-on-two-platforms",
-  "rag-that-survives-contact-with-users",
-  "cloud-cost-is-an-architecture-problem",
-  "zero-trust-without-stopping-delivery",
-];
+/* Page edit dates. A build timestamp told Google every page changed on every
+   deploy, so it stopped trusting lastmod altogether. */
+const PAGE_UPDATED = {
+  home: "2026-09-15",
+  products: "2026-09-09",
+} as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  const base = SITE_URL;
+  const posts = publishedPosts();
+  const newest = posts.reduce(
+    (latest, p) => (p.date > latest ? p.date : latest),
+    posts[0]?.date ?? PAGE_UPDATED.home,
+  );
+
   return [
-    { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${base}/products`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${base}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
-    ...blogSlugs.map((slug) => ({
-      url: `${base}/blog/${slug}`,
-      lastModified: now,
+    {
+      url: `${base}/`,
+      lastModified: new Date(PAGE_UPDATED.home),
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+    {
+      url: `${base}/products`,
+      lastModified: new Date(PAGE_UPDATED.products),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${base}/blog`,
+      lastModified: new Date(newest),
+      changeFrequency: "weekly",
+      priority: 0.6,
+    },
+    ...posts.map((p) => ({
+      url: `${base}/blog/${p.slug}`,
+      lastModified: new Date(p.date),
       changeFrequency: "monthly" as const,
       priority: 0.5,
     })),

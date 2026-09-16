@@ -47,6 +47,7 @@ export function Nav() {
             className="nav__burger"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
           >
             <span />
@@ -56,7 +57,7 @@ export function Nav() {
         </div>
       </div>
 
-      <div className={`sheet ${open ? "is-open" : ""}`}>
+      <div id="mobile-menu" className={`sheet ${open ? "is-open" : ""}`} inert={!open}>
         {nav.map((n) => (
           <a key={n.href} href={n.href} className="sheet__link" onClick={() => setOpen(false)}>
             {n.label}

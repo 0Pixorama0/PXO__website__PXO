@@ -20,6 +20,20 @@ export const metadata: Metadata = {
       "AI voice agents that sound human and get real work done. Built to the Pixorama engineering standard.",
     url: "https://pixoramagroup.com/products",
     type: "website",
+    images: [
+      {
+        url: "/og-products.png",
+        width: 1200,
+        height: 630,
+        alt: "PXO AI — AI voice agents that sound human, by Pixorama",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PXO AI · Pixorama Products",
+    description: "AI voice agents that sound human and get real work done.",
+    images: ["/og-products.png"],
   },
 };
 
@@ -27,7 +41,7 @@ export default function ProductsPage() {
   return (
     <>
       <Nav />
-      <main>
+      <main id="main">
         <section className="prodhero">
           <div className="hero__bg" aria-hidden="true" />
           <div className="wrap wrap-wide prodhero__in">

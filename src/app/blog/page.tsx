@@ -8,13 +8,14 @@ import { publishedPosts } from "@/lib/blog";
 export const metadata: Metadata = {
   title: "Writing",
   description: "Notes from building cloud, AI, mobile and security platforms.",
+  alternates: { canonical: "/blog" },
 };
 
 export default function BlogPage() {
   return (
     <>
       <Nav />
-      <main>
+      <main id="main">
         <BlogIndex initial={publishedPosts()} />
       </main>
       <Footer />

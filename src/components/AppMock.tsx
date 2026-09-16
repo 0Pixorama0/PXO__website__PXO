@@ -627,7 +627,7 @@ export function AppMock() {
   const head = HEAD[view];
 
   return (
-    <div className="mock">
+    <div className="mock" aria-hidden="true" inert>
       <div className="mock__side">
         <div className="mock__brand">
           <LogoSquare size={21} id="mockmark" />
@@ -663,7 +663,7 @@ export function AppMock() {
         <div className="mock__top">
           <div>
             <p className="mock__eyebrow">{SIDE.find((s) => s.id === view)?.label}</p>
-            <h3 className="mock__hi">{head.title}</h3>
+            <p className="mock__hi">{head.title}</p>
             <p className="mock__note">{head.note}</p>
           </div>
           <span className="mock__range">May 12 – May 18, 2026</span>
