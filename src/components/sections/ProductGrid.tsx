@@ -48,7 +48,20 @@ function MiniMock({ variant }: { variant: Product["visual"] }) {
           <span />
           <span />
         </div>
-        <span className="pmini__chart" />
+        <span className="pmini__chart">
+          {/* the trend draws itself on a loop, with a dot riding the line */}
+          <svg viewBox="0 0 120 46" preserveAspectRatio="none">
+            <path
+              className="pmini__area"
+              d="M0 40 12 34 26 36 40 26 56 29 70 18 86 22 100 12 120 7 V46 H0 Z"
+            />
+            <path
+              className="pmini__spark"
+              pathLength={100}
+              d="M0 40 12 34 26 36 40 26 56 29 70 18 86 22 100 12 120 7"
+            />
+          </svg>
+        </span>
       </div>
     </div>
   );

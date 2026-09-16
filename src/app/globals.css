@@ -4210,3 +4210,107 @@ h3 {
   0%, 100% { opacity: 0.3; transform: translateY(0); }
   40% { opacity: 1; transform: translateY(-1.6px); }
 }
+
+/* =============================================================
+   PRODUCT CARD PREVIEWS — each mock plays a short loop so the
+   cards read as live products rather than grey skeletons.
+   ============================================================= */
+
+/* PXO AI: tiles land in sequence, then the trend line draws. */
+.pmini--dash .pmini__tiles span {
+  animation: pminiTile 4.2s ease-in-out infinite;
+}
+.pmini--dash .pmini__tiles span:nth-child(2) { animation-delay: 0.18s; }
+.pmini--dash .pmini__tiles span:nth-child(3) { animation-delay: 0.36s; }
+.pmini--dash .pmini__line.is-title {
+  transform-origin: left center;
+  animation: pminiGrow 4.2s ease-in-out infinite;
+}
+.pmini__chart { position: relative; overflow: hidden; background: none; }
+.pmini__chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pmini__area {
+  fill: rgba(124, 58, 237, 0.18);
+  opacity: 0;
+  animation: pminiArea 4.2s ease-in-out infinite;
+}
+.pmini__spark {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: pminiDraw 4.2s ease-in-out infinite;
+}
+
+/* EchoMind: entries arrive one after another, then the button settles. */
+.pmini--phone .pmini__line {
+  opacity: 0;
+  animation: pminiMsg 4.6s ease-in-out infinite;
+}
+.pmini--phone .pmini__line:nth-child(3) { animation-delay: 0.45s; }
+.pmini--phone .pmini__line:nth-child(4) { animation-delay: 0.9s; }
+.pmini--phone .pmini__line:nth-child(5) { animation-delay: 1.35s; }
+.pmini__chip { animation: pminiChip 4.6s ease-in-out infinite; animation-delay: 1.8s; }
+
+/* Inspector: each check ticks in and its row fills. */
+.pmini__check i {
+  transform-origin: center;
+  opacity: 0;
+  animation: pminiTick 4.4s ease-in-out infinite;
+}
+.pmini__check .pmini__line {
+  transform-origin: left center;
+  animation: pminiFill 4.4s ease-in-out infinite;
+}
+.pmini__check:nth-child(3) i,
+.pmini__check:nth-child(3) .pmini__line { animation-delay: 0.5s; }
+.pmini__check:nth-child(4) i,
+.pmini__check:nth-child(4) .pmini__line { animation-delay: 1s; }
+
+@keyframes pminiTile {
+  0%, 6% { opacity: 0.25; transform: translateY(4px); }
+  18%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0.25; transform: translateY(4px); }
+}
+@keyframes pminiGrow {
+  0%, 4% { transform: scaleX(0.2); }
+  20%, 88% { transform: scaleX(1); }
+  100% { transform: scaleX(0.2); }
+}
+@keyframes pminiDraw {
+  0%, 12% { stroke-dashoffset: 100; }
+  62%, 88% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 100; }
+}
+@keyframes pminiArea {
+  0%, 30% { opacity: 0; }
+  70%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes pminiMsg {
+  0%, 4% { opacity: 0; transform: translateY(5px); }
+  14%, 86% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(5px); }
+}
+@keyframes pminiChip {
+  0%, 6% { opacity: 0; transform: scale(0.9); }
+  16%, 70% { opacity: 0.85; transform: none; }
+  100% { opacity: 0; transform: scale(0.9); }
+}
+@keyframes pminiTick {
+  0%, 8% { opacity: 0; transform: scale(0.4); }
+  20% { opacity: 1; transform: scale(1.15); }
+  26%, 88% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.4); }
+}
+@keyframes pminiFill {
+  0%, 8% { transform: scaleX(0.15); opacity: 0.5; }
+  26%, 88% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(0.15); opacity: 0.5; }
+}
