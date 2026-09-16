@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { Reveal } from "../Motion";
-import { Mail, Globe, WhatsApp, ArrowRight, Check } from "../Icons";
+import { ArrowRight, Check } from "../Icons";
+import { MailAnim, GlobeAnim, WhatsAppAnim } from "../ContactIcons";
 import { site } from "@/lib/content";
 
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
@@ -71,7 +72,7 @@ export function Contact() {
             <div className="contact__cards">
               <a className="ccard" href={`mailto:${site.email}`}>
                 <span className="ccard__ico">
-                  <Mail width={20} height={20} />
+                  <MailAnim />
                 </span>
                 <span>
                   <span className="ccard__l">Email</span>
@@ -80,7 +81,7 @@ export function Contact() {
               </a>
               <a className="ccard" href={`https://${site.domain}`} target="_blank" rel="noreferrer">
                 <span className="ccard__ico">
-                  <Globe width={20} height={20} />
+                  <GlobeAnim />
                 </span>
                 <span>
                   <span className="ccard__l">Website</span>
@@ -89,7 +90,7 @@ export function Contact() {
               </a>
               <a className="ccard" href={site.whatsappHref} target="_blank" rel="noreferrer">
                 <span className="ccard__ico">
-                  <WhatsApp width={20} height={20} />
+                  <WhatsAppAnim />
                 </span>
                 <span>
                   <span className="ccard__l">WhatsApp</span>

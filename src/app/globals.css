@@ -4143,3 +4143,70 @@ h3 {
 .legal a { color: var(--violet); font-weight: 600; }
 
 .footer__legal { margin-left: 16px; }
+
+/* =============================================================
+   ANIMATED CONTACT ICONS
+   Each idles slowly on its own and responds to its card's hover.
+   ============================================================= */
+.cico { overflow: visible; }
+.cico__flap,
+.cico__meridian,
+.cico__ping,
+.cico__dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Email: the fold redraws itself, like a message arriving. Deforming the
+   flap stopped it reading as an envelope, so the shape stays put. */
+.cico__flap {
+  stroke-dasharray: 23;
+  stroke-dashoffset: 0;
+}
+.cico--mail {
+  animation: cicoNudge 5s ease-in-out infinite;
+  transition: transform 0.4s var(--ease);
+}
+.ccard:hover .cico--mail {
+  animation: none;
+  transform: translateY(-1.5px) rotate(-7deg);
+}
+.ccard:hover .cico__flap { animation: cicoDraw 0.75s var(--ease); }
+
+@keyframes cicoDraw {
+  0% { stroke-dashoffset: 23; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* Website: squeezing the meridian reads as the globe turning. */
+.cico__meridian { animation: cicoSpin 4.5s ease-in-out infinite; }
+.ccard:hover .cico__meridian { animation-duration: 1.6s; }
+
+/* WhatsApp: a signal ring leaves the bubble, then the dots type. */
+.cico__ping {
+  opacity: 0;
+  animation: cicoPing 3.4s ease-out infinite;
+}
+.cico__dot {
+  opacity: 0.35;
+  animation: cicoType 1.5s ease-in-out infinite;
+}
+.cico__dot:nth-child(2) { animation-delay: 0.2s; }
+.cico__dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes cicoNudge {
+  0%, 88%, 100% { transform: translateY(0); }
+  93% { transform: translateY(-2px); }
+}
+@keyframes cicoSpin {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.12); }
+}
+@keyframes cicoPing {
+  0% { opacity: 0.5; transform: scale(0.8); }
+  55%, 100% { opacity: 0; transform: scale(1.25); }
+}
+@keyframes cicoType {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-1.6px); }
+}
