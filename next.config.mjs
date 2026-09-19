@@ -1,8 +1,13 @@
 /** @type {import('next').NextConfig} */
 
 /* Previews and the production domain serve the same build; only production
-   should be indexable, so non-production deployments are marked noindex. */
-const isProd = process.env.VERCEL_ENV === "production";
+   should be indexable, so non-production deployments are marked noindex.
+   VERCEL_ENV only exists on Vercel — off Vercel (e.g. a plain PM2/server
+   deploy) it's undefined, so this must not require it to equal "production"
+   or every self-hosted response would get noindexed. */
+const isProd =
+  process.env.NODE_ENV === "production" &&
+  (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production");
 
 const csp = [
   "default-src 'self'",
