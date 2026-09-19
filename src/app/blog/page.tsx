@@ -3,7 +3,12 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/sections/Footer";
 import { ContactBubbles } from "@/components/ContactBubbles";
 import { BlogIndex } from "@/components/blog/BlogIndex";
-import { publishedPosts } from "@/lib/blog";
+import { publishedPosts } from "@/lib/posts-db";
+
+/* Posts live in a database now, not a build-time array — without this the
+   index would prerender once at build time and never show a new/edited/
+   deleted post until the next deploy. */
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Writing",
@@ -11,12 +16,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await publishedPosts();
   return (
     <>
       <Nav />
       <main id="main">
-        <BlogIndex initial={publishedPosts()} />
+        <BlogIndex initial={posts} />
       </main>
       <Footer />
       <ContactBubbles />

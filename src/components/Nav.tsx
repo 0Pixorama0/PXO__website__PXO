@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 import { ArrowRight } from "./Icons";
+import { ThemeToggle } from "./ThemeToggle";
 import { nav } from "@/lib/content";
 
 export function Nav() {
@@ -40,6 +41,7 @@ export function Nav() {
         </nav>
 
         <div className="nav__right">
+          <ThemeToggle />
           <a href="/#contact" className="btn btn--brand btn--sm nav__cta">
             Book a discovery call <ArrowRight className="arw" />
           </a>

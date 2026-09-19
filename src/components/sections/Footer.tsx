@@ -1,5 +1,5 @@
 import { LogoMark } from "../Logo";
-import { X, LinkedIn, GitHub } from "../Icons";
+import { LinkedIn, Instagram } from "../Icons";
 import { site, nav, capabilities } from "@/lib/content";
 
 export function Footer() {
@@ -57,14 +57,11 @@ export function Footer() {
             </a>
           </span>
           <div className="footer__social">
-            <a href={`https://${site.domain}`} aria-label="X / Twitter">
-              <X width={18} height={18} />
-            </a>
-            <a href={`https://${site.domain}`} aria-label="LinkedIn">
+            <a href={site.linkedinHref} target="_blank" rel="noreferrer" aria-label="LinkedIn">
               <LinkedIn width={18} height={18} />
             </a>
-            <a href={`https://${site.domain}`} aria-label="GitHub">
-              <GitHub width={18} height={18} />
+            <a href={site.instagramHref} target="_blank" rel="noreferrer" aria-label="Instagram">
+              <Instagram width={18} height={18} />
             </a>
           </div>
         </div>

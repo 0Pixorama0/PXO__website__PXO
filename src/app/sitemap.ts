@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
-import { publishedPosts } from "@/lib/blog";
+import { publishedPosts } from "@/lib/posts-db";
 import { SITE_URL } from "@/lib/site-url";
+
+/* Posts are DB-backed now — without this the sitemap would freeze at
+   whatever existed during the last build. */
+export const dynamic = "force-dynamic";
 
 /* Page edit dates. A build timestamp told Google every page changed on every
    deploy, so it stopped trusting lastmod altogether. */
@@ -9,9 +13,9 @@ const PAGE_UPDATED = {
   products: "2026-09-09",
 } as const;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_URL;
-  const posts = publishedPosts();
+  const posts = await publishedPosts();
   const newest = posts.reduce(
     (latest, p) => (p.date > latest ? p.date : latest),
     posts[0]?.date ?? PAGE_UPDATED.home,

@@ -1,11 +1,10 @@
 import { Reveal } from "../Motion";
-import { Activity, Star, Refresh, Users } from "../Icons";
+import { Activity, Star, Refresh } from "../Icons";
 
 const items = [
   { ico: Activity, value: "99.98% uptime", label: "SLA-backed reliability" },
   { ico: Star, value: "4.9 / 5", label: "Average client rating" },
   { ico: Refresh, value: "100% ownership", label: "Code & IP handed to you" },
-  { ico: Users, value: "Senior-only", label: "No juniors on your budget" },
 ];
 
 export function TrustBar() {

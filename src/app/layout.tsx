@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, JetBrains_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+
+const GA_ID = "G-1DT0WH31GK";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -80,12 +83,15 @@ export const metadata: Metadata = {
     images: ["/og.png"],
   },
   icons: {
+    /* ?v=N busts browsers that cached the old mark against these exact
+       URLs — favicons ignore normal cache headers otherwise. Bump again
+       if the mark changes and it doesn't pick up. */
     icon: [
-      { url: "/favicon.ico", sizes: "48x48" },
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.ico?v=4", sizes: "48x48" },
+      { url: "/favicon.svg?v=4", type: "image/svg+xml" },
+      { url: "/icon-192.png?v=4", type: "image/png", sizes: "192x192" },
     ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
+    apple: [{ url: "/apple-icon.png?v=4", sizes: "180x180" }],
   },
   manifest: "/manifest.webmanifest",
 };
@@ -95,10 +101,15 @@ export const viewport: Viewport = {
   themeColor: "#5B2BE8",
 };
 
+/* Sets data-theme before paint, from the same stored choice ThemeToggle
+   reads, so a saved override never flashes the OS-default theme first. */
+const themeInit = `(function(){try{var t=localStorage.getItem("pixorama.theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${manrope.variable} ${jetbrains.variable}`}>
+    <html lang="en" className={`${manrope.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
         <a href="#main" className="skip-link">
           Skip to content
         </a>
@@ -107,6 +118,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             visitors. No cookie banner needed: neither sets cookies. */}
         <Analytics />
         <SpeedInsights />
+        {/* GA4. Unlike the above, this does set cookies (_ga, _ga_*) — factor
+            that in before this site needs a consent banner. Skipped outside
+            production so local/dev traffic doesn't pollute real data. */}
+        {process.env.NODE_ENV === "production" ? (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${GA_ID}');`}
+            </Script>
+          </>
+        ) : null}
       </body>
     </html>
   );

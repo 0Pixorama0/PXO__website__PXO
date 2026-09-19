@@ -12,9 +12,10 @@ const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Contact() {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
 
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
@@ -22,7 +23,6 @@ export function Contact() {
     const email = String(data.get("email") || "").trim();
     const company = String(data.get("company") || "").trim();
     const type = String(data.get("type") || "");
-    const budget = String(data.get("budget") || "");
     const message = String(data.get("message") || "").trim();
 
     const next: Errors = {};
@@ -33,13 +33,28 @@ export function Contact() {
     setErrors(next);
     if (Object.keys(next).length) return;
 
+    setSending(true);
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, company, type, message }),
+    }).catch(() => null);
+    setSending(false);
+
+    if (res?.ok) {
+      setSent(true);
+      form.reset();
+      return;
+    }
+
+    /* No email provider configured yet, or the send failed: fall back to a
+       pre-filled mailto: so the enquiry still reaches us. */
     const subject = `New project enquiry from ${name}${company ? ` (${company})` : ""}`;
     const body = [
       `Name: ${name}`,
       `Email: ${email}`,
       company && `Company: ${company}`,
       type && `Engagement: ${type}`,
-      budget && `Budget: ${budget}`,
       "",
       message,
     ]
@@ -156,20 +171,6 @@ export function Contact() {
                   </div>
                 </div>
 
-                <div className="field">
-                  <label htmlFor="budget">Indicative budget</label>
-                  <select id="budget" name="budget" defaultValue="">
-                    <option value="" disabled>
-                      Select a range
-                    </option>
-                    <option>Under $50k</option>
-                    <option>$50k – $150k</option>
-                    <option>$150k – $500k</option>
-                    <option>$500k+</option>
-                    <option>To be discussed</option>
-                  </select>
-                </div>
-
                 <div className={`field ${errors.message ? "has-error" : ""}`}>
                   <label htmlFor="message">
                     What are you building? <span className="req">*</span>
@@ -188,8 +189,8 @@ export function Contact() {
                     We&apos;ll only use your details to respond to this enquiry.
                   </p>
                 </div>
-                <button type="submit" className="btn btn--brand" style={{ marginTop: 12 }}>
-                  Send enquiry <ArrowRight className="arw" />
+                <button type="submit" className="btn btn--brand" style={{ marginTop: 12 }} disabled={sending}>
+                  {sending ? "Sending…" : "Send enquiry"} <ArrowRight className="arw" />
                 </button>
               </form>
             )}

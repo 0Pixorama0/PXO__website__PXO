@@ -4,19 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Plus, Search, X } from "../Icons";
-import {
-  type Post,
-  allPosts,
-  allTags,
-  deletePost,
-  formatDate,
-  isEditor,
-  publishedPosts,
-  readingTime,
-  signIn,
-  signOut,
-} from "@/lib/blog";
+import { Check, Plus, Search, Trash } from "../Icons";
+import { type Post, formatDate, isEditor, readingTime, signIn, signOut } from "@/lib/blog";
 
 type Sort = "newest" | "oldest" | "shortest";
 
@@ -36,15 +25,19 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
   const [pass, setPass] = useState("");
   const [passErr, setPassErr] = useState(false);
 
-  const load = (asEditor: boolean) => {
-    setPosts(asEditor ? allPosts() : publishedPosts());
-    setTags(allTags());
+  /* The server decides what's included (drafts only for an authed editor
+     session) based on the httpOnly cookie sent with the request — the
+     client doesn't tell it who's asking. */
+  const load = async () => {
+    const res = await fetch("/api/posts").catch(() => null);
+    const list: Post[] = res?.ok ? (await res.json()).posts : [];
+    setPosts(list);
+    setTags([...new Set(list.flatMap((p) => p.tags))].sort());
   };
 
   useEffect(() => {
-    const ok = isEditor();
-    setEditor(ok);
-    load(ok);
+    setEditor(isEditor());
+    load();
   }, []);
 
   const shown = useMemo(() => {
@@ -68,10 +61,10 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
     return m;
   }, [posts, tags]);
 
-  function attempt() {
-    if (signIn(pass)) {
+  async function attempt() {
+    if (await signIn(pass)) {
       setEditor(true);
-      load(true);
+      load();
       setGate(false);
       setPass("");
       setPassErr(false);
@@ -102,10 +95,10 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
                   </button>
                   <button
                     className="btn btn--ghost"
-                    onClick={() => {
-                      signOut();
+                    onClick={async () => {
+                      await signOut();
                       setEditor(false);
-                      load(false);
+                      load();
                     }}
                   >
                     Sign out
@@ -123,10 +116,7 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
             <div className="blog__mode">
               <Check width={16} height={16} />
               <b>Editor mode active.</b>
-              <span>
-                Drafts are visible to you here. Anything you add or change is saved in this browser
-                only, never to a server.
-              </span>
+              <span>Drafts are visible to you here. Changes save immediately to the live site.</span>
             </div>
           ) : null}
 
@@ -195,14 +185,14 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
                           <button
                             aria-label={`Delete ${p.title}`}
                             className="iconbtn-s is-danger"
-                            onClick={() => {
+                            onClick={async () => {
                               if (confirm(`Delete "${p.title}"? This cannot be undone.`)) {
-                                deletePost(p.slug);
-                                load(true);
+                                await fetch(`/api/posts/${p.slug}`, { method: "DELETE" });
+                                load();
                               }
                             }}
                           >
-                            <X width={13} height={13} />
+                            <Trash width={13} height={13} />
                           </button>
                         </span>
                       ) : null}
@@ -248,8 +238,8 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
           <div className="bmodal__p">
             <h2>Editor sign in</h2>
             <p className="bmodal__note">
-              This gate is client-side. It keeps editing controls out of a reader&rsquo;s way, but it
-              is not security and protects nothing. Real publishing needs a server.
+              Signs you in with a server-verified session — the passphrase itself is still a shared
+              secret, so don&rsquo;t reuse it anywhere sensitive.
             </p>
             <input
               className="binput"

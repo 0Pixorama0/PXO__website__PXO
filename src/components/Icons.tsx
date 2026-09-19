@@ -76,6 +76,9 @@ export const Check = (p: SVGProps<SVGSVGElement>) => (
 export const X = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M18.9 3H21l-6.6 7.6L22 21h-6.2l-4.9-6.4L5.3 21H3.2l7.1-8.1L2.4 3h6.3l4.4 5.9L18.9 3z" fill="currentColor" stroke="none" /></svg>
 );
+export const Trash = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M4 7h16M9 7V4.8c0-.4.4-.8.9-.8h4.2c.5 0 .9.4.9.8V7M6.5 7l.8 12.3c0 .9.8 1.7 1.7 1.7h6c.9 0 1.7-.8 1.7-1.7L17.5 7M10 11v6M14 11v6" /></svg>
+);
 export const Megaphone = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M4 9v6h3l10 4V5L7 9H4z" /><path d="M7 15v2.5A1.6 1.6 0 0010.2 18" /><path d="M18 9.5a3 3 0 010 5" /></svg>
 );
@@ -96,4 +99,13 @@ export const LinkedIn = (p: SVGProps<SVGSVGElement>) => (
 );
 export const GitHub = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M9 19c-4 1.4-4-2.2-5.6-2.6M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.3 4.3 0 00-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 00-6 0C6.3 2.6 5.3 2.9 5.3 2.9a4.3 4.3 0 00-.1 3.2A4.6 4.6 0 004 9.3c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" /></svg>
+);
+export const Instagram = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.2 6.8h.01" strokeWidth="2.4" /></svg>
+);
+export const Sun = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.3M12 19.2v2.3M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.4 19.6L6 18M18 6l1.6-1.6" /></svg>
+);
+export const Moon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M20 14.3A8.2 8.2 0 019.7 4a8.5 8.5 0 108.3 12.3v-2z" /></svg>
 );

@@ -12,6 +12,8 @@ export const site = {
   email: "Contact@pixoramagroup.com",
   /* The number is never printed; only the wa.me link uses it. */
   whatsappHref: "https://wa.me/919682635763",
+  linkedinHref: "https://www.linkedin.com/company/pixorama/",
+  instagramHref: "https://www.instagram.com/pixo_rama/",
   founded: 2022,
   tagline: "We build AI-powered software that scales your business.",
   promise: "Complexity is no excuse for slow delivery.",

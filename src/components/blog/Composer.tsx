@@ -8,11 +8,9 @@ import {
   COVER_PRESETS,
   type Post,
   type Status,
-  getPost,
   isEditor,
   readingTime,
   renderMarkdown,
-  savePost,
   slugify,
 } from "@/lib/blog";
 
@@ -47,7 +45,11 @@ export function Composer({ slug }: { slug?: string }) {
   const [subtitle, setSubtitle] = useState("");
   const [body, setBody] = useState("");
   const [cover, setCover] = useState(COVER_PRESETS[0]);
+  const [coverAlt, setCoverAlt] = useState("");
   const [tags, setTags] = useState("");
+  const [author, setAuthor] = useState("Pixorama");
+  const [authorAvatar, setAuthorAvatar] = useState("");
+  const [authorLinkedin, setAuthorLinkedin] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [status, setStatus] = useState<Status>("published");
   const [mode, setMode] = useState<Mode>("write");
@@ -56,19 +58,26 @@ export function Composer({ slug }: { slug?: string }) {
   useEffect(() => {
     const ok = isEditor();
     setAllowed(ok);
-    if (ok && slug) {
-      const p = getPost(slug);
-      if (p) {
-        setTitle(p.title);
-        setSubtitle(p.subtitle);
-        setBody(p.body);
-        setCover(p.cover);
-        setTags(p.tags.join(", "));
-        setDate(p.date);
-        setStatus(p.status);
+    (async () => {
+      if (ok && slug) {
+        const res = await fetch(`/api/posts/${slug}`).catch(() => null);
+        const p: Post | undefined = res?.ok ? (await res.json()).post : undefined;
+        if (p) {
+          setTitle(p.title);
+          setSubtitle(p.subtitle);
+          setBody(p.body);
+          setCover(p.cover);
+          setCoverAlt(p.coverAlt ?? "");
+          setTags(p.tags.join(", "));
+          setAuthor(p.author);
+          setAuthorAvatar(p.authorAvatar ?? "");
+          setAuthorLinkedin(p.authorLinkedin ?? "");
+          setDate(p.date);
+          setStatus(p.status);
+        }
       }
-    }
-    setReady(true);
+      setReady(true);
+    })();
   }, [slug]);
 
   const minutes = useMemo(() => readingTime(body), [body]);
@@ -115,7 +124,9 @@ export function Composer({ slug }: { slug?: string }) {
     if (kind === "template") setBody(body.trim() ? body + "\n\n" + TEMPLATE : TEMPLATE);
   }
 
-  function publish() {
+  const [saving, setSaving] = useState(false);
+
+  async function publish() {
     if (!title.trim()) return setErr("A post needs a title.");
     if (!subtitle.trim()) return setErr("Add a subtitle. It is what the card shows.");
     if (!body.trim()) return setErr("The body is empty.");
@@ -132,13 +143,30 @@ export function Composer({ slug }: { slug?: string }) {
       subtitle: subtitle.trim(),
       body: body.trim(),
       cover: cover.trim() || COVER_PRESETS[0],
+      coverAlt: coverAlt.trim(),
       tags: list,
-      author: "Pixorama",
+      author: author.trim() || "Pixorama",
+      authorAvatar: authorAvatar.trim() || undefined,
+      authorLinkedin: authorLinkedin.trim() || undefined,
       date,
       status,
     };
-    savePost(post, slug);
-    router.push("/blog");
+
+    setSaving(true);
+    const res = await fetch(slug ? `/api/posts/${slug}` : "/api/posts", {
+      method: slug ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(post),
+    }).catch(() => null);
+    setSaving(false);
+
+    if (res?.ok) {
+      router.push("/blog");
+      return;
+    }
+    if (res?.status === 401) return setErr("Your editor session expired. Sign in again from the blog index.");
+    if (res?.status === 409) return setErr("That slug is already used by another post.");
+    setErr("Could not save the post. Please try again.");
   }
 
   if (!ready) return <section className="cmp"><div className="wrap" /></section>;
@@ -231,12 +259,48 @@ export function Composer({ slug }: { slug?: string }) {
               ))}
             </div>
 
+            <p className="cmp__l">Image description</p>
+            <input
+              className="binput"
+              value={coverAlt}
+              onChange={(e) => setCoverAlt(e.target.value)}
+              placeholder="What the cover image shows, for screen readers and SEO"
+            />
+
             <p className="cmp__l">Date</p>
             <input
               className="binput"
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
+            />
+
+            <p className="cmp__st" style={{ marginTop: 28 }}>
+              Author
+            </p>
+
+            <p className="cmp__l">Name</p>
+            <input
+              className="binput"
+              value={author}
+              onChange={(e) => setAuthor(e.target.value)}
+              placeholder="Pixorama"
+            />
+
+            <p className="cmp__l">Profile photo URL</p>
+            <input
+              className="binput"
+              value={authorAvatar}
+              onChange={(e) => setAuthorAvatar(e.target.value)}
+              placeholder="https://…"
+            />
+
+            <p className="cmp__l">LinkedIn profile</p>
+            <input
+              className="binput"
+              value={authorLinkedin}
+              onChange={(e) => setAuthorLinkedin(e.target.value)}
+              placeholder="https://linkedin.com/in/…"
             />
 
             <div className="cmp__tips">
@@ -342,9 +406,15 @@ export function Composer({ slug }: { slug?: string }) {
               <Link href="/blog" className="btn btn--ghost">
                 Cancel
               </Link>
-              <button className="btn btn--brand" onClick={publish}>
+              <button className="btn btn--brand" onClick={publish} disabled={saving}>
                 <Check width={16} height={16} />
-                {slug ? "Save changes" : status === "draft" ? "Save draft" : "Publish article"}
+                {saving
+                  ? "Saving…"
+                  : slug
+                  ? "Save changes"
+                  : status === "draft"
+                  ? "Save draft"
+                  : "Publish article"}
               </button>
             </div>
           </div>

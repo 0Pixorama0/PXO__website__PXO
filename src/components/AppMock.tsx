@@ -627,7 +627,10 @@ export function AppMock() {
   const head = HEAD[view];
 
   return (
-    <div className="mock" aria-hidden="true" inert>
+    /* aria-hidden + tabIndex=-1 on every control: mouse users can click
+       through the demo, but it stays out of the tab order and screen
+       readers, same as before — it's illustrative, not a real dashboard. */
+    <div className="mock" aria-hidden="true">
       <div className="mock__side">
         <div className="mock__brand">
           <LogoSquare size={21} id="mockmark" />
@@ -640,6 +643,7 @@ export function AppMock() {
             <button
               key={s.id}
               type="button"
+              tabIndex={-1}
               className={`mock__nav ${s.id === view ? "is-on" : ""}`}
               aria-pressed={s.id === view}
               onClick={() => setView(s.id)}

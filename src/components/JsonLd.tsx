@@ -1,4 +1,5 @@
 import { site, capabilities, faqs } from "@/lib/content";
+import type { Post } from "@/lib/blog";
 
 /* Structured data for the homepage. Rendered server-side so crawlers and
    rich-result parsers read it on first fetch. Facts mirror content.ts. */
@@ -77,6 +78,43 @@ export function JsonLd() {
         })),
       },
     ],
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+    />
+  );
+}
+
+/* Structured data for a single blog post. */
+export function BlogPostingJsonLd({ post }: { post: Post }) {
+  const url = `https://${site.domain}`;
+  /* A named person with a LinkedIn gets Person + sameAs; the generic
+     "Pixorama" byline stays an Organization pointing at the site itself. */
+  const author =
+    post.author !== "Pixorama" || post.authorLinkedin
+      ? {
+          "@type": "Person",
+          name: post.author,
+          ...(post.authorLinkedin ? { sameAs: [post.authorLinkedin] } : {}),
+        }
+      : { "@type": "Organization", name: post.author, url };
+
+  const graph = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${url}/blog/${post.slug}#post`,
+    mainEntityOfPage: `${url}/blog/${post.slug}`,
+    headline: post.title,
+    description: post.subtitle,
+    image: `${url}${post.cover}`,
+    datePublished: post.date,
+    dateModified: post.date,
+    author,
+    publisher: { "@id": `${url}/#organization` },
+    keywords: post.tags.join(", "),
   };
 
   return (
