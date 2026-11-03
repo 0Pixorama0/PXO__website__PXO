@@ -22,3 +22,6 @@ Thumbs.db
 
 # typescript incremental build cache
 tsconfig.tsbuildinfo
+
+# Working files for the brand films, not site assets (73 MB of video)
+motion/

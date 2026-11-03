@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Manrope, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import "../styles/glass.css";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -110,6 +111,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${manrope.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        {/* The field every glass surface refracts. One fixed layer for the
+            whole document, so panes never sit on flat colour. */}
+        <div className="gfield" aria-hidden="true">
+          <div className="gfield__grid" />
+          <div className="gfield__grain" />
+        </div>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
