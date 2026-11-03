@@ -603,7 +603,6 @@
 .ccard,
 .icard,
 .engcard,
-.caps__panel,
 .faq__item,
 .istat,
 .tvq,
@@ -642,10 +641,36 @@
   position: relative;
 }
 
-/* the dark-section inversion in the old system fights the field, which is
-   already dark. Let those sections sit on the field instead. */
+/* Sections marked .on-dark set white headings and light body copy, so they
+   must keep a dark ground in BOTH themes — making them transparent left white
+   text on a light field. They now read as a deliberate dark slab: a deeper
+   layer of the field in dark theme, a floating panel in light. */
 .on-dark {
-  background: transparent !important;
+  position: relative;
+  background: linear-gradient(180deg, rgba(9, 10, 24, 0.95), rgba(5, 6, 14, 0.97)) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur-lg)) saturate(150%);
+  backdrop-filter: blur(var(--g-blur-lg)) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+/* panes inside a dark slab need their own lighter glass or they disappear */
+.on-dark .ccard,
+.on-dark .icard,
+.on-dark .engcard,
+.on-dark .istat,
+.on-dark .faq__item,
+.on-dark .mixrow,
+.on-dark .caprow {
+  background: rgba(255, 255, 255, 0.055) !important;
+  box-shadow: 0 34px 80px -28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* The capabilities panel ships its own dark gradient and white type. Keep it
+   dark, give it the glass rim and depth the rest of the system has. */
+.caps__panel {
+  border-color: transparent !important;
+  box-shadow: var(--g-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09);
 }
 
 /* forms become panes too */
@@ -677,4 +702,154 @@
   backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
   border-color: transparent !important;
   box-shadow: var(--g-inner), inset 0 0 0 1px var(--g-border);
+}
+
+/* ============================================================
+   9 · SECTION PASS
+   The families the systematic sweep did not reach, plus the two
+   compositions that were reading as loose parts rather than objects.
+   ============================================================ */
+
+/* ---- trust rail: one pane, not three items adrift across 1600px ---- */
+.trustbar__in {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--g-bg);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  box-shadow: var(--g-shadow), var(--g-inner), inset 0 0 0 1px var(--g-border);
+}
+.trustitem {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 30px;
+  position: relative;
+}
+.trustitem + .trustitem::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: var(--g-border);
+}
+@media (max-width: 860px) {
+  .trustbar__in {
+    flex-direction: column;
+    width: 100%;
+    border-radius: var(--g-r-lg);
+  }
+  .trustitem + .trustitem::before {
+    left: 22%;
+    right: 22%;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+}
+
+/* ---- the logo wall: 31 glass tiles, each lighting in its own brand hue ---- */
+.logocell {
+  position: relative;
+  /* small panes need a stronger mix than large ones: at tile size the
+     standard --g-bg reads as flat dark rather than as glass */
+  background: var(--g-bg-2) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  border-color: transparent !important;
+  border-radius: var(--g-r-sm);
+  box-shadow: var(--g-inner), inset 0 0 0 1px color-mix(in srgb, var(--g-rim) 32%, transparent);
+  transition: transform var(--t-ui) var(--e-out), box-shadow var(--t-ui) var(--e-out),
+    background-color var(--t-ui) var(--e-out), opacity var(--t-ui) var(--e-out);
+}
+.logocell:hover {
+  transform: translateY(-3px);
+  background: var(--g-bg-2) !important;
+  /* --bc is the tool's own brand colour, already on the element */
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--bc, var(--violet)) 55%, transparent),
+    var(--g-inner), inset 0 0 0 1px color-mix(in srgb, var(--bc, var(--violet)) 42%, transparent);
+}
+.logocell.is-dim {
+  opacity: 0.32;
+  box-shadow: inset 0 0 0 1px var(--g-border);
+}
+
+/* ---- filter pills ---- */
+.filt {
+  background: var(--g-bg) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  border-color: transparent !important;
+  box-shadow: var(--g-inner), inset 0 0 0 1px var(--g-border);
+  transition: transform var(--t-micro) var(--e-out), box-shadow var(--t-micro) var(--e-out),
+    background var(--t-micro) var(--e-out), color var(--t-micro) var(--e-out);
+}
+.filt:hover {
+  transform: translateY(-1px);
+  background: var(--g-bg-2) !important;
+}
+.filt.is-active {
+  background: var(--grad) !important;
+  color: #fff;
+  box-shadow: 0 12px 26px -12px rgba(124, 58, 237, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* ---- floating contact bubbles: same material as everything else ---- */
+.bubble {
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform var(--t-ui) var(--e-out), box-shadow var(--t-ui) var(--e-out);
+}
+.bubble:hover {
+  transform: translateY(-3px) scale(1.04);
+}
+.bubble__tip {
+  background: var(--g-bg-solid) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  border-color: transparent !important;
+  box-shadow: var(--g-shadow), var(--g-inner), inset 0 0 0 1px var(--g-border);
+}
+
+/* ---- client logos: several are dark marks that vanished on a dark ground.
+   A light plate keeps each brand's real colour, rather than flattening them
+   all to white silhouettes — these are real clients, and the colour is
+   theirs. ---- */
+:root[data-theme="dark"] .rost__logo,
+:root:not([data-theme="light"]) .rost__logo {
+  height: auto;
+  min-height: 36px;
+  width: fit-content;
+  padding: 7px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 10px 22px -12px rgba(0, 0, 0, 0.6);
+  transition: background var(--t-ui) var(--e-out), transform var(--t-ui) var(--e-out);
+}
+:root[data-theme="dark"] .rost:hover .rost__logo,
+:root:not([data-theme="light"]) .rost:hover .rost__logo {
+  background: #fff;
+  transform: translateY(-2px);
+}
+/* light theme needs no plate: the marks already sit on near-white */
+:root[data-theme="light"] .rost__logo {
+  background: none;
+  padding: 0;
+  box-shadow: none;
+  min-height: 0;
+  height: 36px;
+}
+
+/* ---- marquee: fade the ends so the track dissolves instead of clipping ---- */
+.marq__viewport {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
 }
