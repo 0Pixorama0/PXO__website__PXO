@@ -73,7 +73,12 @@ export function Testimonial() {
           <ul className="roster__row">
             {clients.map((c) => (
               <li className="rost" key={c.name}>
-                <span className="rost__logo">
+                {/* Lockups carry dark type and need a light plate on the dark
+                    field; marks pair a coloured glyph with themed DOM text and
+                    must not get one, or the name goes white-on-white. The flag
+                    is set here rather than inferred in CSS so the treatment
+                    does not depend on :has() support. */}
+                <span className={`rost__logo ${c.logo ? "rost__logo--plate" : ""}`}>
                   {c.logo ? (
                     <Image
                       src={c.logo}

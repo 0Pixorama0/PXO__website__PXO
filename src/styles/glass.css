@@ -825,8 +825,12 @@
    brand's real colour rather than flattening it to a white silhouette.
 
    The other two supply a mark plus a name rendered as themed DOM text. A
-   plate under those would put white type on white, so :has() scopes the
-   treatment to lockups only. */
+   plate under those would put white type on white, so the component tags
+   only lockups with .rost__logo--plate. The class does the work; the
+   :has() rule is kept purely as a safety net for any markup that reaches
+   this stylesheet without the flag. */
+:root[data-theme="dark"] .rost__logo--plate,
+:root:not([data-theme="light"]) .rost__logo--plate,
 :root[data-theme="dark"] .rost__logo:has(.rost__lockup),
 :root:not([data-theme="light"]) .rost__logo:has(.rost__lockup) {
   height: auto;
@@ -838,12 +842,15 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 10px 22px -12px rgba(0, 0, 0, 0.6);
   transition: background var(--t-ui) var(--e-out), transform var(--t-ui) var(--e-out);
 }
+:root[data-theme="dark"] .rost:hover .rost__logo--plate,
+:root:not([data-theme="light"]) .rost:hover .rost__logo--plate,
 :root[data-theme="dark"] .rost:hover .rost__logo:has(.rost__lockup),
 :root:not([data-theme="light"]) .rost:hover .rost__logo:has(.rost__lockup) {
   background: #fff;
   transform: translateY(-2px);
 }
 /* light theme needs no plate: these marks already sit on near-white */
+:root[data-theme="light"] .rost__logo--plate,
 :root[data-theme="light"] .rost__logo:has(.rost__lockup) {
   background: none;
   padding: 0;
