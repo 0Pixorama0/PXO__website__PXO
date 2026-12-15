@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { ArrowRight } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
@@ -9,6 +10,9 @@ import { nav } from "@/lib/content";
 export function Nav() {
   const [stuck, setStuck] = useState(false);
   const [open, setOpen] = useState(false);
+  const path = usePathname();
+  const current = (href: string) =>
+    href === path ? "page" : href !== "/" && path.startsWith(`${href}/`) ? "true" : undefined;
 
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 24);
@@ -27,13 +31,13 @@ export function Nav() {
   return (
     <header className={`nav ${stuck ? "is-stuck" : ""} ${open ? "is-open" : ""}`}>
       <div className="nav__in">
-        <a href="/" aria-label="Pixorama, home" onClick={() => setOpen(false)}>
+        <a href="/" onClick={() => setOpen(false)}>
           <Logo />
         </a>
 
         <nav className="nav__links" aria-label="Primary">
           {nav.map((n) => (
-            <a key={n.href} href={n.href} className="nav__link">
+            <a key={n.href} href={n.href} className="nav__link" aria-current={current(n.href)}>
               {n.label}
               {n.menu ? <i className="nav__caret" aria-hidden="true" /> : null}
             </a>
@@ -61,7 +65,7 @@ export function Nav() {
 
       <div id="mobile-menu" className={`sheet ${open ? "is-open" : ""}`} inert={!open}>
         {nav.map((n) => (
-          <a key={n.href} href={n.href} className="sheet__link" onClick={() => setOpen(false)}>
+          <a key={n.href} href={n.href} className="sheet__link" aria-current={current(n.href)} onClick={() => setOpen(false)}>
             {n.label}
             <ArrowRight />
           </a>

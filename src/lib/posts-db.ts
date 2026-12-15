@@ -70,8 +70,9 @@ export async function createPost(post: Post): Promise<void> {
 export async function updatePost(originalSlug: string, post: Post): Promise<void> {
   const col = await collection();
   if (post.slug !== originalSlug) {
-    await col.deleteOne({ _id: originalSlug });
+    /* Insert first: if it fails, the original is still there. */
     await col.insertOne({ ...post, _id: post.slug });
+    await col.deleteOne({ _id: originalSlug });
   } else {
     await col.replaceOne({ _id: originalSlug }, post);
   }

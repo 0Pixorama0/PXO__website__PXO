@@ -1,0 +1,69 @@
+/* About heading transitions. The homepage zeroes animations under reduced
+   motion, so these selectors carry !important and an extra class to stay on. */
+
+/* Words rise out of a mask, first line then the violet line. */
+.w {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  vertical-align: top;
+}
+.w > span {
+  display: inline-block;
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease !important;
+  transition-delay: calc(var(--k) * 0.07s) !important;
+}
+.root[data-in="false"] .w > span {
+  transform: translateY(110%) rotate(4deg);
+  filter: blur(4px);
+}
+
+/* Highlighter stroke behind "yours." */
+.mark {
+  position: relative;
+  z-index: 0;
+}
+.mark::before {
+  content: "";
+  position: absolute;
+  left: -0.06em;
+  right: -0.06em;
+  bottom: 0.06em;
+  height: 0.32em;
+  z-index: -1;
+  border-radius: 0.1em;
+  background: linear-gradient(90deg, #ffe08a, #ffc6e5);
+  transform-origin: left;
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1) 1.05s !important;
+}
+.root[data-in="false"] .mark::before {
+  transform: scaleX(0);
+}
+
+/* Paragraph fades up with a violet rule drawing down its left edge. */
+.root .p {
+  position: relative;
+  padding-left: 22px;
+  transition: opacity 0.8s ease 0.6s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s !important;
+}
+.root[data-in="false"] .p {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.root .p::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(#5b2be8, #e05bd0);
+  transform-origin: top;
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.8s !important;
+}
+.root[data-in="false"] .p::before {
+  transform: scaleY(0);
+}

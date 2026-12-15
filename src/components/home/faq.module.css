@@ -1,0 +1,177 @@
+/* FAQ transitions. The homepage zeroes animations under reduced motion, so
+   these selectors carry !important and an extra class to stay on. */
+
+/* ---------- entrance ---------- */
+.root .eye {
+  transition: opacity 0.7s ease, letter-spacing 1s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+.root[data-in="false"] .eye {
+  opacity: 0;
+  letter-spacing: 0.08em;
+}
+
+.root .w {
+  display: inline-block;
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.7s ease !important;
+  transition-delay: calc(0.12s + var(--k) * 0.12s) !important;
+}
+.root[data-in="false"] .w {
+  opacity: 0;
+  transform: translateY(0.45em);
+  filter: blur(6px);
+}
+
+/* Gradient word: a slow shine keeps travelling through it. */
+.root .grad {
+  background: linear-gradient(90deg, #5b2be8 0%, #9b3fe0 35%, #d9a8ff 50%, #9b3fe0 65%, #5b2be8 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: faq-shine 6s ease-in-out 1.2s infinite !important;
+}
+@keyframes faq-shine {
+  0%, 30% { background-position: 100% 0; }
+  70%, 100% { background-position: 0% 0; }
+}
+
+.root .sub {
+  transition: opacity 0.8s ease 0.45s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s !important;
+}
+.root[data-in="false"] .sub {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* Rows rise in one after another; each divider draws left to right. */
+.root .list {
+  border-top: 0 !important;
+  position: relative;
+}
+.root .list::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: #e6e6f0;
+  transform-origin: left;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s !important;
+}
+.root[data-in="false"] .list::before {
+  transform: scaleX(0);
+}
+.root .row {
+  position: relative;
+  isolation: isolate;
+  border-bottom: 0 !important;
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  transition-delay: calc(0.6s + var(--k) * 0.09s) !important;
+}
+.root[data-in="false"] .row {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.root .row::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: #e6e6f0;
+  transform-origin: left;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s !important;
+  transition-delay: calc(0.7s + var(--k) * 0.09s) !important;
+}
+.root[data-in="false"] .row::after {
+  transform: scaleX(0);
+}
+
+/* Toggle pops in after its row. */
+.root .row summary i {
+  transition: background 0.3s, border-color 0.3s, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.4s ease !important;
+}
+.root[data-in="false"] .row summary i {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.root .foot {
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  transition-delay: calc(0.8s + var(--n) * 0.09s) !important;
+}
+.root[data-in="false"] .foot {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* ---------- interaction ---------- */
+
+/* A soft tint sweeps in behind the hovered or open row. */
+.root .row summary {
+  position: relative;
+}
+.root .row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -16px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(91, 43, 232, 0.06), rgba(155, 63, 224, 0.02));
+  opacity: 0;
+  transform: scaleX(0.96);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  pointer-events: none;
+  z-index: -1;
+}
+.root .row:hover::before,
+.root .row[open]::before {
+  opacity: 1;
+  transform: none;
+}
+.root .row[open]::after {
+  background: linear-gradient(90deg, #5b2be8, #9b3fe0 60%, #e6e6f0);
+}
+.root .row summary span {
+  transition: color 0.2s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+.root .row summary:hover span,
+.root .row[open] summary span {
+  transform: translateX(6px);
+}
+.root .row[open] summary span {
+  color: var(--v);
+}
+
+/* Smooth open and close where the browser supports animating details. */
+.root {
+  interpolate-size: allow-keywords;
+}
+.root .row::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), content-visibility 0.5s allow-discrete !important;
+}
+.root .row[open]::details-content {
+  block-size: auto;
+}
+
+/* Answer text and link settle in after the panel opens. */
+.root .row .ans > * {
+  transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+.root .row[open] .ans > p {
+  transition-delay: 0.08s !important;
+}
+.root .row[open] .ans > a {
+  transition-delay: 0.18s !important;
+}
+.root .row:not([open]) .ans > * {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.root .row .ans a span {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+.root .row .ans a:hover span {
+  transform: translateX(4px);
+}

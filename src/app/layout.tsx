@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, JetBrains_Mono } from "next/font/google";
-import Script from "next/script";
+import { Consent } from "@/components/Consent";
 import "./globals.css";
 import "../styles/glass.css";
 import { Analytics } from "@vercel/analytics/react";
@@ -69,10 +69,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/og.png",
+        url: "/og-home.png",
         width: 1200,
         height: 630,
-        alt: "Pixorama — We build AI-powered software that scales your business",
+        alt: "Pixorama: AI software, built to ship",
       },
     ],
   },
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
     title: "Pixorama · We build AI-powered software that scales your business",
     description:
       "Engineering the software backbone of ambitious enterprises. Cloud · AI · Security.",
-    images: ["/og.png"],
+    images: ["/og-home.png"],
   },
   icons: {
     /* ?v=N busts browsers that cached the old mark against these exact
@@ -106,7 +106,13 @@ export const viewport: Viewport = {
    reads, so a saved override never flashes the OS-default theme first. */
 const themeInit = `(function(){try{var t=localStorage.getItem("pixorama.theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+  modal,
+}: {
+  children: React.ReactNode;
+  modal: React.ReactNode;
+}) {
   return (
     <html lang="en" className={`${manrope.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <body>
@@ -121,24 +127,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
-        {/* Page views and referrers, plus field Core Web Vitals from real
-            visitors. No cookie banner needed: neither sets cookies. */}
-        <Analytics />
-        <SpeedInsights />
-        {/* GA4. Unlike the above, this does set cookies (_ga, _ga_*) — factor
-            that in before this site needs a consent banner. Skipped outside
-            production so local/dev traffic doesn't pollute real data. */}
-        {process.env.NODE_ENV === "production" ? (
+        {/* Policy pop-ups, filled by the intercepting routes in app/@modal. */}
+        {modal}
+        {/* Cookie-free page views and Core Web Vitals. Their scripts only exist
+            on Vercel, so elsewhere they would just 404. */}
+        {process.env.VERCEL ? (
           <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
-            <Script id="ga4-init" strategy="afterInteractive">
-              {`window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${GA_ID}');`}
-            </Script>
+            <Analytics />
+            <SpeedInsights />
           </>
         ) : null}
+        {/* GA4 sets cookies, so it waits for consent. Production only. */}
+        <Consent gaId={GA_ID} load={process.env.NODE_ENV === "production"} />
       </body>
     </html>
   );

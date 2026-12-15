@@ -1,0 +1,132 @@
+/* Products transitions. The homepage zeroes animations under reduced motion,
+   so these selectors carry !important and an extra class to stay on.
+   The cards themselves are scaled by GSAP while stacking, so only their
+   contents and pseudo-elements move here. */
+
+/* ---------- heading ---------- */
+.w {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  vertical-align: top;
+}
+.w > span {
+  display: inline-block;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition-delay: calc(var(--k) * 0.06s) !important;
+}
+.root[data-ready] [data-pr="head"]:not([data-in]) .w > span {
+  transform: translateY(110%);
+}
+.root .sub {
+  transition: opacity 0.8s ease 0.5s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s !important;
+}
+.root[data-ready] [data-pr="head"]:not([data-in]) .sub {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* ---------- card light ---------- */
+.root [data-card] > * {
+  position: relative;
+  z-index: 1;
+}
+.root [data-card]::after {
+  z-index: 3;
+}
+/* A slow glow drifts inside each card. */
+.root [data-card]::before {
+  content: "";
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  left: -20%;
+  top: -40%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.28), transparent);
+  pointer-events: none;
+  z-index: 0;
+  animation: pr-drift 22s ease-in-out infinite alternate !important;
+}
+@keyframes pr-drift {
+  to { transform: translate(90%, 70%) scale(1.25); }
+}
+/* One diagonal sheen crosses the card as it arrives. */
+.sheen {
+  position: absolute !important;
+  inset: 0;
+  z-index: 2 !important;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  transform: translateX(-110%);
+}
+.root [data-card][data-in] .sheen {
+  transform: translateX(110%);
+  transition: transform 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s !important;
+}
+
+/* ---------- card entrance ---------- */
+.root [data-card] h3,
+.root [data-card] .sct > p,
+.root [data-card] .sct > a {
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.root [data-card] .sct > p {
+  transition-delay: 0.12s !important;
+}
+.root [data-card] .sct > a {
+  transition-delay: 0.24s !important;
+}
+.root[data-ready] [data-card]:not([data-in]) h3 {
+  opacity: 0;
+  transform: translateY(40px);
+}
+.root[data-ready] [data-card]:not([data-in]) .sct > p {
+  opacity: 0;
+  transform: translateY(24px);
+}
+.root[data-ready] [data-card]:not([data-in]) .sct > a {
+  opacity: 0;
+  transform: translateY(16px) scale(0.92);
+}
+
+/* The product screen tilts up into place. */
+.root [data-card] .sca {
+  perspective: 1200px;
+}
+.root [data-card] .sca > * {
+  transition: opacity 0.9s ease 0.15s, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.15s !important;
+  transform-origin: 50% 100%;
+}
+.root[data-ready] [data-card]:not([data-in]) .sca > * {
+  opacity: 0;
+  transform: translateY(70px) rotateX(14deg) scale(0.94);
+}
+
+/* ---------- hover ---------- */
+.root [data-card] .sct > a {
+  position: relative;
+  overflow: hidden;
+}
+.root [data-card] .sct > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease !important;
+}
+.root [data-card] .sct > a:hover::after {
+  transform: translateX(120%);
+}
+.root[data-ready] [data-card][data-in] .sct > a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.45);
+  transition-delay: 0s !important;
+}
+.root [data-card][data-in] .sca > *:hover {
+  transform: translateY(-4px);
+  transition-delay: 0s !important;
+}

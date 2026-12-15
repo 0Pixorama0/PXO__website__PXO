@@ -1,0 +1,294 @@
+/* Delivery steps on the dark process band. Layout and type come from
+   home.module.css (.steps); this file holds the lines and transitions.
+   The site stops motion for reduced-motion users; this row is kept as an
+   exception, so transitions and animations use `.root …` selectors plus
+   !important to win over the site-wide reset. Pre-transition states hang
+   off [data-in="false"]. */
+
+/* The old static track and line from home.module.css are replaced here. */
+.root .step.step::before {
+  display: none;
+}
+
+.step {
+  cursor: default;
+}
+
+/* Track + coloured fill + travelling shine. */
+.line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--c);
+  box-shadow: 0 0 0 0 transparent;
+}
+/* Glowing head that leads the line while it draws. */
+.fill::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 3px var(--c),
+    0 0 16px 4px var(--c);
+  opacity: 0;
+}
+.root[data-in="false"] .fill {
+  width: 0;
+}
+.root .fill {
+  transition:
+    width 0.7s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--k) * 0.32s),
+    box-shadow 0.3s ease,
+    height 0.3s ease !important;
+}
+.root[data-in="true"] .fill::after {
+  animation: steps-head 0.7s ease calc(var(--k) * 0.32s) both !important;
+}
+@keyframes steps-head {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* After the draw-in, a light runs along each line in turn, so the five
+   read as one continuous flow. */
+.shine {
+  position: absolute;
+  inset: -2px 0;
+  border-radius: inherit;
+  overflow: hidden;
+  opacity: 0;
+}
+.shine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  left: -40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  filter: blur(1px);
+}
+.root[data-in="true"] .shine {
+  opacity: 1;
+}
+.root[data-in="true"] .shine::before {
+  animation: steps-shine calc(var(--n) * 0.9s) linear calc(var(--n) * 0.32s + 0.6s + var(--k) * 0.9s) infinite !important;
+}
+@keyframes steps-shine {
+  0% {
+    left: -40%;
+  }
+  /* One step's share of the cycle, then it waits for the others. */
+  18% {
+    left: 100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* Text rises in once its line has drawn. */
+.n,
+.step h3,
+.step p {
+  position: relative;
+}
+.root[data-in="false"] .n,
+.root[data-in="false"] .step h3,
+.root[data-in="false"] .step p {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.root .n,
+.root .step h3,
+.root .step p {
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s ease !important;
+}
+.root .n {
+  transition-delay: calc(var(--k) * 0.32s + 0.35s) !important;
+}
+.root .step h3 {
+  transition-delay: calc(var(--k) * 0.32s + 0.43s), calc(var(--k) * 0.32s + 0.43s), 0s !important;
+}
+.root .step p {
+  transition-delay: calc(var(--k) * 0.32s + 0.51s), calc(var(--k) * 0.32s + 0.51s), 0s !important;
+}
+
+.n {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--l);
+  font-size: 14px;
+  font-weight: 600;
+}
+.n b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--l) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--l) 40%, transparent);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hover: the line thickens and glows, the heading nudges forward. */
+.root .step:hover .fill {
+  box-shadow: 0 0 14px 1px var(--c);
+}
+.root .line {
+  transition: height 0.3s ease, top 0.3s ease !important;
+}
+.step:hover .line {
+  height: 5px;
+  top: -1px;
+}
+.root .step:hover h3 {
+  transform: translateX(5px);
+  color: var(--l);
+}
+.root .step:hover p {
+  color: #d9d9e8;
+}
+
+/* ---------- Background light ----------
+   Five blurred glows in the step colours drift on long, offset loops, so
+   the band never looks static or repeats visibly. A spotlight follows the
+   cursor. Kept running for reduced-motion users too, at a slow pace. */
+.glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.glow i {
+  position: absolute;
+  width: 46vw;
+  max-width: 640px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.22;
+  mix-blend-mode: screen;
+}
+.b1 {
+  left: -12%;
+  top: -30%;
+  background: #5b2be8;
+}
+.b2 {
+  left: 18%;
+  bottom: -45%;
+  background: #ff4fa3;
+}
+.b3 {
+  left: 42%;
+  top: -40%;
+  background: #ff5a36;
+  opacity: 0.16 !important;
+}
+.b4 {
+  right: 4%;
+  bottom: -50%;
+  background: #ffb31a;
+  opacity: 0.14 !important;
+}
+.b5 {
+  right: -14%;
+  top: -20%;
+  background: #2e8bff;
+}
+.glow .b1 {
+  animation: glow-a 26s ease-in-out infinite alternate !important;
+}
+.glow .b2 {
+  animation: glow-b 31s ease-in-out infinite alternate !important;
+}
+.glow .b3 {
+  animation: glow-a 35s ease-in-out -9s infinite alternate-reverse !important;
+}
+.glow .b4 {
+  animation: glow-b 29s ease-in-out -14s infinite alternate !important;
+}
+.glow .b5 {
+  animation: glow-a 33s ease-in-out -6s infinite alternate-reverse !important;
+}
+@keyframes glow-a {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(12%, 18%) scale(1.15);
+  }
+  100% {
+    transform: translate(-8%, 8%) scale(0.92);
+  }
+}
+@keyframes glow-b {
+  0% {
+    transform: translate(0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate(-14%, -12%) scale(0.9);
+  }
+  100% {
+    transform: translate(10%, -6%) scale(1.12);
+  }
+}
+
+/* Cursor spotlight. */
+.spot {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.09),
+    rgba(168, 139, 255, 0.05) 35%,
+    transparent 70%
+  );
+  opacity: 0;
+}
+.glow .spot {
+  transition: opacity 0.5s ease !important;
+}
+.glow[data-spot="on"] .spot {
+  opacity: 1;
+}
+
+/* Fine noise keeps the gradients from banding on the dark field. */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

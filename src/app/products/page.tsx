@@ -12,7 +12,7 @@ import { productHero, productFeatures } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Products",
   description:
-    "PXO AI — Pixorama's platform for building, deploying, and operating AI voice and chat agents, held to enterprise reliability, security, and observability standards.",
+    "PXO AI is Pixorama's platform for building, deploying, and operating AI voice and chat agents, held to enterprise reliability, security, and observability standards.",
   alternates: { canonical: "/products" },
   openGraph: {
     title: "PXO AI · Pixorama Products",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
         url: "/og-products.png",
         width: 1200,
         height: 630,
-        alt: "PXO AI — AI voice agents that sound human, by Pixorama",
+        alt: "PXO AI: AI voice agents that sound human, by Pixorama",
       },
     ],
   },
@@ -56,8 +56,8 @@ export default function ProductsPage() {
                 {productHero.description}
               </p>
               <div className="hero__cta">
-                <a href="/#contact" className="btn btn--brand">
-                  Get early access <ArrowRight className="arw" />
+                <a href="https://ai.pixoramagroup.com" className="btn btn--brand">
+                  Try PXO AI <ArrowRight className="arw" />
                 </a>
                 <a href="/#capabilities" className="btn btn--ghost">
                   Explore our services

@@ -30,13 +30,16 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
      client doesn't tell it who's asking. */
   const load = async () => {
     const res = await fetch("/api/posts").catch(() => null);
-    const list: Post[] = res?.ok ? (await res.json()).posts : [];
+    if (!res?.ok) return; // keep what the server rendered
+    const list: Post[] = (await res.json()).posts;
     setPosts(list);
     setTags([...new Set(list.flatMap((p) => p.tags))].sort());
   };
 
   useEffect(() => {
-    setEditor(isEditor());
+    /* Readers already have every post from the server; only editors need drafts. */
+    if (!isEditor()) return;
+    setEditor(true);
     load();
   }, []);
 
@@ -123,7 +126,7 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
           <div className="blog__bar">
             <div className="blog__cats">
               {["All", ...tags].map((t) => (
-                <button key={t} className={`bchip ${tag === t ? "is-on" : ""}`} onClick={() => setTag(t)}>
+                <button key={t} type="button" aria-pressed={tag === t} className={`bchip ${tag === t ? "is-on" : ""}`} onClick={() => setTag(t)}>
                   {t}
                   <i>{counts[t] ?? 0}</i>
                 </button>
@@ -135,6 +138,7 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
               <input
                 type="search"
                 value={q}
+                aria-label="Search articles"
                 placeholder="Search articles"
                 onChange={(e) => setQ(e.target.value)}
               />
@@ -152,11 +156,15 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
             </select>
           </div>
 
+          <p className="sr-only" role="status">
+            {shown.length} {shown.length === 1 ? "article" : "articles"} shown
+          </p>
+
           {shown.length ? (
             <div className="blog__grid">
               {shown.map((p) => (
                 <article className="pcard" key={p.slug}>
-                  <Link href={`/blog/${p.slug}`} className="pcard__media">
+                  <Link href={`/blog/${p.slug}`} className="pcard__media" tabIndex={-1} aria-hidden="true">
                     <Image
                       src={p.cover}
                       alt=""
@@ -187,7 +195,8 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
                             className="iconbtn-s is-danger"
                             onClick={async () => {
                               if (confirm(`Delete "${p.title}"? This cannot be undone.`)) {
-                                await fetch(`/api/posts/${p.slug}`, { method: "DELETE" });
+                                const res = await fetch(`/api/posts/${p.slug}`, { method: "DELETE" }).catch(() => null);
+                                if (!res?.ok) alert("That post could not be deleted. Sign in again and retry.");
                                 load();
                               }
                             }}
@@ -234,18 +243,25 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
       </section>
 
       {gate ? (
-        <div className="bmodal" onClick={(e) => e.target === e.currentTarget && setGate(false)}>
+        <dialog
+          className="bmodal"
+          aria-labelledby="gate-t"
+          ref={(d) => {
+            if (d && !d.open) d.showModal();
+          }}
+          onClose={() => setGate(false)}
+          onClick={(e) => e.target === e.currentTarget && setGate(false)}
+        >
           <div className="bmodal__p">
-            <h2>Editor sign in</h2>
-            <p className="bmodal__note">
-              Signs you in with a server-verified session — the passphrase itself is still a shared
-              secret, so don&rsquo;t reuse it anywhere sensitive.
-            </p>
+            <h2 id="gate-t">Editor sign in</h2>
+            <p className="bmodal__note">For the Pixorama team. Enter the shared editor passphrase.</p>
             <input
               className="binput"
               type="password"
               value={pass}
               autoFocus
+              aria-label="Passphrase"
+              autoComplete="current-password"
               placeholder="Passphrase"
               onChange={(e) => {
                 setPass(e.target.value);
@@ -253,7 +269,7 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
               }}
               onKeyDown={(e) => e.key === "Enter" && attempt()}
             />
-            {passErr ? <p className="cmp__err">That passphrase is not right.</p> : null}
+            {passErr ? <p className="cmp__err" role="alert">Could not sign in. Check the passphrase, or wait 15 minutes after several tries.</p> : null}
             <div className="bmodal__foot">
               <button className="btn btn--ghost" onClick={() => setGate(false)}>
                 Cancel
@@ -263,7 +279,7 @@ export function BlogIndex({ initial = [] }: { initial?: Post[] }) {
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       ) : null}
     </>
   );

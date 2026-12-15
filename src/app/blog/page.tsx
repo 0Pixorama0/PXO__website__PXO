@@ -14,6 +14,13 @@ export const metadata: Metadata = {
   title: "Writing",
   description: "Notes from building cloud, AI, mobile and security platforms.",
   alternates: { canonical: "/blog" },
+  openGraph: {
+    title: "Writing · Pixorama",
+    description: "Notes from building cloud, AI, mobile and security platforms.",
+    url: "/blog",
+    type: "website",
+    images: [{ url: "/og-home.png", width: 1200, height: 630, alt: "Pixorama: AI software, built to ship" }],
+  },
 };
 
 export default async function BlogPage() {

@@ -1,6 +1,9 @@
 import { site, capabilities, faqs } from "@/lib/content";
 import type { Post } from "@/lib/blog";
 
+/* "<" is escaped so post text can never close the script tag early. */
+const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
+
 /* Structured data for the homepage. Rendered server-side so crawlers and
    rich-result parsers read it on first fetch. Facts mirror content.ts. */
 export function JsonLd() {
@@ -15,6 +18,7 @@ export function JsonLd() {
         "@type": "Organization",
         "@id": `${url}/#organization`,
         name: "Pixorama",
+        legalName: site.legalName,
         url,
         logo: {
           "@type": "ImageObject",
@@ -22,10 +26,19 @@ export function JsonLd() {
           width: 512,
           height: 512,
         },
-        image: `${url}/og.png`,
+        image: `${url}/og-home.png`,
         description,
         foundingDate: String(site.founded),
         email: site.email,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: site.address.street,
+          addressLocality: site.address.city,
+          addressRegion: site.address.region,
+          postalCode: site.address.postalCode,
+          addressCountry: site.address.country,
+        },
+        sameAs: [site.linkedinHref, site.instagramHref],
         contactPoint: {
           "@type": "ContactPoint",
           email: site.email,
@@ -48,7 +61,7 @@ export function JsonLd() {
         "@id": `${url}/#service`,
         name: "Pixorama",
         url,
-        image: `${url}/og.png`,
+        image: `${url}/og-home.png`,
         description,
         areaServed: "Worldwide",
         provider: { "@id": `${url}/#organization` },
@@ -83,7 +96,7 @@ export function JsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+      dangerouslySetInnerHTML={{ __html: toJsonLd(graph) }}
     />
   );
 }
@@ -109,7 +122,7 @@ export function BlogPostingJsonLd({ post }: { post: Post }) {
     mainEntityOfPage: `${url}/blog/${post.slug}`,
     headline: post.title,
     description: post.subtitle,
-    image: `${url}${post.cover}`,
+    image: new URL(post.cover, url).href,
     datePublished: post.date,
     dateModified: post.date,
     author,
@@ -120,7 +133,7 @@ export function BlogPostingJsonLd({ post }: { post: Post }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+      dangerouslySetInnerHTML={{ __html: toJsonLd(graph) }}
     />
   );
 }

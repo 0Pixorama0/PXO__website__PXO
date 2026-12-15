@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { site } from "@/lib/content";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -41,6 +42,11 @@ function fieldRow(label: string, value: string) {
 }
 
 export async function POST(req: Request) {
+  /* Each enquiry also mails the address given, so cap how fast it can be used. */
+  if (rateLimited(`contact:${clientIp(req)}`, 5, 10 * 60_000)) {
+    return NextResponse.json({ error: "too_many_requests" }, { status: 429 });
+  }
+
   const data = await req.json().catch(() => null);
   if (!data || typeof data !== "object") {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });
@@ -52,7 +58,10 @@ export async function POST(req: Request) {
   const type = String(data.type ?? "").trim();
   const message = String(data.message ?? "").trim();
 
-  if (!name || !emailRe.test(email) || message.length < 12) {
+  const tooLong =
+    name.length > 120 || email.length > 254 || company.length > 160 || type.length > 80 || message.length > 5000;
+
+  if (!name || !emailRe.test(email) || message.length < 12 || tooLong) {
     return NextResponse.json({ error: "invalid_fields" }, { status: 400 });
   }
 
@@ -119,7 +128,7 @@ export async function POST(req: Request) {
       from,
       to: email,
       replyTo: site.email,
-      subject: "We've got your message — Pixorama",
+      subject: "We've got your message | Pixorama",
       text: `Hi ${name},\n\nThanks for reaching out to Pixorama. Your message is with us and a senior lead will get back to you within one business day.\n\nFor your records, here's what you sent:\n\n${text}`,
       html: confirmHtml,
     })

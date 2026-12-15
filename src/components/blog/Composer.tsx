@@ -176,7 +176,7 @@ export function Composer({ slug }: { slug?: string }) {
       <section className="cmp">
         <div className="wrap">
           <div className="cmp__denied">
-            <b>You are not signed in as an editor.</b>
+            <h1 className="cmp__h">You are not signed in as an editor.</h1>
             <span>Open the blog and sign in before composing a post.</span>
             <Link href="/blog" className="btn btn--brand">
               Back to blog <ArrowRight className="arw" />
@@ -208,6 +208,8 @@ export function Composer({ slug }: { slug?: string }) {
               {(["draft", "published"] as Status[]).map((s) => (
                 <button
                   key={s}
+                  type="button"
+                  aria-pressed={status === s}
                   className={status === s ? "is-on" : ""}
                   onClick={() => setStatus(s)}
                 >
@@ -226,8 +228,9 @@ export function Composer({ slug }: { slug?: string }) {
               <b>{minutes} min read</b>
             </div>
 
-            <p className="cmp__l">Tags, comma separated</p>
+            <label className="cmp__l" htmlFor="cmp-1">Tags, comma separated</label>
             <input
+              id="cmp-1"
               className="binput"
               value={tags}
               onChange={(e) => {
@@ -238,8 +241,9 @@ export function Composer({ slug }: { slug?: string }) {
             />
             <p className="cmp__hint">These become the filter chips on the blog index.</p>
 
-            <p className="cmp__l">Cover image URL</p>
+            <label className="cmp__l" htmlFor="cmp-2">Cover image URL</label>
             <input
+              id="cmp-2"
               className="binput"
               value={cover}
               onChange={(e) => setCover(e.target.value)}
@@ -259,16 +263,18 @@ export function Composer({ slug }: { slug?: string }) {
               ))}
             </div>
 
-            <p className="cmp__l">Image description</p>
+            <label className="cmp__l" htmlFor="cmp-3">Image description</label>
             <input
+              id="cmp-3"
               className="binput"
               value={coverAlt}
               onChange={(e) => setCoverAlt(e.target.value)}
               placeholder="What the cover image shows, for screen readers and SEO"
             />
 
-            <p className="cmp__l">Date</p>
+            <label className="cmp__l" htmlFor="cmp-4">Date</label>
             <input
+              id="cmp-4"
               className="binput"
               type="date"
               value={date}
@@ -279,24 +285,27 @@ export function Composer({ slug }: { slug?: string }) {
               Author
             </p>
 
-            <p className="cmp__l">Name</p>
+            <label className="cmp__l" htmlFor="cmp-5">Name</label>
             <input
+              id="cmp-5"
               className="binput"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
               placeholder="Pixorama"
             />
 
-            <p className="cmp__l">Profile photo URL</p>
+            <label className="cmp__l" htmlFor="cmp-6">Profile photo URL</label>
             <input
+              id="cmp-6"
               className="binput"
               value={authorAvatar}
               onChange={(e) => setAuthorAvatar(e.target.value)}
               placeholder="https://…"
             />
 
-            <p className="cmp__l">LinkedIn profile</p>
+            <label className="cmp__l" htmlFor="cmp-7">LinkedIn profile</label>
             <input
+              id="cmp-7"
               className="binput"
               value={authorLinkedin}
               onChange={(e) => setAuthorLinkedin(e.target.value)}
@@ -326,6 +335,7 @@ export function Composer({ slug }: { slug?: string }) {
           <div className="cmp__main">
             <input
               className="cmp__title"
+              aria-label="Post title"
               value={title}
               onChange={(e) => {
                 setTitle(e.target.value);
@@ -335,6 +345,7 @@ export function Composer({ slug }: { slug?: string }) {
             />
             <input
               className="cmp__sub"
+              aria-label="Summary"
               value={subtitle}
               onChange={(e) => {
                 setSubtitle(e.target.value);
@@ -367,7 +378,7 @@ export function Composer({ slug }: { slug?: string }) {
 
               <div className="cmp__modes">
                 {(["write", "preview", "split"] as Mode[]).map((m) => (
-                  <button key={m} className={mode === m ? "is-on" : ""} onClick={() => setMode(m)}>
+                  <button key={m} type="button" aria-pressed={mode === m} className={mode === m ? "is-on" : ""} onClick={() => setMode(m)}>
                     {m === "write" ? "Write" : m === "preview" ? "Preview" : "Split"}
                   </button>
                 ))}
@@ -379,6 +390,7 @@ export function Composer({ slug }: { slug?: string }) {
                 <textarea
                   ref={areaRef}
                   className="cmp__area"
+                  aria-label="Post body"
                   value={body}
                   spellCheck
                   onChange={(e) => {
@@ -400,7 +412,7 @@ export function Composer({ slug }: { slug?: string }) {
               ) : null}
             </div>
 
-            {err ? <p className="cmp__err">{err}</p> : null}
+            {err ? <p className="cmp__err" role="alert">{err}</p> : null}
 
             <div className="cmp__foot">
               <Link href="/blog" className="btn btn--ghost">

@@ -33,7 +33,7 @@ export async function isAuthed(): Promise<boolean> {
   const token = jar.get(COOKIE)?.value;
   if (!token) return false;
   try {
-    jwt.verify(token, secret());
+    jwt.verify(token, secret(), { algorithms: ["HS256"] });
     return true;
   } catch {
     return false;

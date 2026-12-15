@@ -20,13 +20,13 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
-  "upgrade-insecure-requests",
 ].join("; ");
 
 const securityHeaders = [
   /* Report-only first: watch the console for a few days, then rename this
      key to Content-Security-Policy to enforce. */
   { key: "Content-Security-Policy-Report-Only", value: csp },
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -36,6 +36,10 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  /* Send page metadata in <head> to everyone. By default dynamic pages stream
+     it into <body>, where some crawlers and link previews miss it. */
+  htmlLimitedBots: /.*/,
   images: {
     formats: ["image/avif", "image/webp"],
   },

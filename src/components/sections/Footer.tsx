@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { LogoMark } from "../Logo";
 import { LinkedIn, Instagram } from "../Icons";
 import { site, nav, capabilities } from "@/lib/content";
+import { policies } from "@/lib/legal";
 
 export function Footer() {
   return (
@@ -30,9 +32,18 @@ export function Footer() {
           <div className="footer__col">
             <p>Capabilities</p>
             {capabilities.map((c) => (
-              <a key={c.id} href="#capabilities">
+              <a key={c.id} href="/#capabilities">
                 {c.name}
               </a>
+            ))}
+          </div>
+
+          <div className="footer__col">
+            <p>Legal &amp; Policies</p>
+            {policies.map((x) => (
+              <Link key={x.key} href={x.href} scroll={false}>
+                {x.title}
+              </Link>
             ))}
           </div>
 
@@ -49,12 +60,9 @@ export function Footer() {
         <div className="footer__bottom">
           <span>
             © {new Date().getFullYear()} Pixorama · All rights reserved.
-            <a className="footer__legal" href="/privacy">
-              Privacy
-            </a>
-            <a className="footer__legal" href="/terms">
-              Terms
-            </a>
+            <Link className="footer__legal" href="/legal" scroll={false}>
+              Legal &amp; Policies
+            </Link>
           </span>
           <div className="footer__social">
             <a href={site.linkedinHref} target="_blank" rel="noreferrer" aria-label="LinkedIn">

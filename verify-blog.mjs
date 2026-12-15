@@ -33,7 +33,7 @@ console.log("  search        :", await ev(`document.querySelectorAll('.pcard').l
 console.log("\n=== sign in ===");
 await go("/blog");
 await ev(`[...document.querySelectorAll('.btn')].find(b=>b.textContent.includes('Editor sign in')).click()`); await sleep(500);
-await ev(`(()=>{${REACT_SET} rset(document.querySelector('.bmodal input'),'pixorama');})()`); await sleep(200);
+await ev(`(()=>{${REACT_SET} rset(document.querySelector('.bmodal input'),'${process.env.EDITOR_PASSPHRASE}');})()`); await sleep(200);
 await ev(`[...document.querySelectorAll('.bmodal .btn')].find(b=>b.textContent.trim()==='Sign in').click()`); await sleep(700);
 console.log("  editor mode   :", await ev(`!!document.querySelector('.blog__mode')`));
 console.log("  admin buttons :", await ev(`document.querySelectorAll('.pcard__admin').length`), "cards");

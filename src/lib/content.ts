@@ -15,6 +15,15 @@ export const site = {
   linkedinHref: "https://www.linkedin.com/company/pixorama/",
   instagramHref: "https://www.instagram.com/pixo_rama/",
   founded: 2022,
+  legalName: "Pixorama Private Limited",
+  cin: "U72900JK2022PTC013865",
+  address: {
+    street: "53, Roulki, Kapson House, Bakshi Nagar",
+    city: "Jammu",
+    region: "Jammu and Kashmir",
+    postalCode: "180001",
+    country: "IN",
+  },
   tagline: "We build AI-powered software that scales your business.",
   promise: "Complexity is no excuse for slow delivery.",
 };
@@ -329,15 +338,16 @@ export const socialProof = [
   { value: "99.98%", label: "SLA-backed uptime" },
 ];
 
-/* Our own products. PXO AI is in active development — copy stays high-level and
-   honest (no invented metrics) until the product team confirms specifics. */
+/* Our own products. PXO AI is live at ai.pixoramagroup.com. Copy stays
+   high-level and honest (no invented metrics) until the product team
+   confirms specifics. */
 export const productHero = {
   eyebrow: "Pixorama Products",
   name: "PXO AI",
-  status: "In active development",
+  status: "Live",
   tagline: "AI voice agents that sound human and get real work done.",
   description:
-    "PXO AI is our platform for designing, deploying, and operating AI voice and chat agents, held to the same reliability, security, and observability standard as every Pixorama build. Early-access partners are shaping the roadmap with us.",
+    "PXO AI is our platform for designing, deploying, and operating AI voice and chat agents, held to the same reliability, security, and observability standard as every Pixorama build. It is live now at ai.pixoramagroup.com.",
 };
 
 export const productFeatures = [
@@ -370,42 +380,35 @@ export const productFeatures = [
 /* Questions phrased the way prospects and AI assistants actually ask them.
    Answers stay factual and mirror the rest of the site. Also emitted as
    FAQPage structured data (see JsonLd). */
-export const faqs = [
+export type FaqItem = { q: string; a: string; link?: { label: string; href: string } };
+
+export const faqs: FaqItem[] = [
   {
-    q: "What does Pixorama do?",
-    a: "Pixorama is an engineering-led software company. We design, build, and operate cloud platforms, AI and data products, mobile apps, and security-hardened systems for enterprises and funded startups. In short: we turn an idea or a stalled roadmap into shipped, scalable software you own.",
+    q: "What does an AI development company actually do?",
+    a: "We take an AI idea that works as a demo and make it hold up in production: retrieval over your real documents, guardrails for when the model misbehaves, evaluation that flags quality drops, and the cloud architecture underneath. The demo is the easy part.",
   },
   {
-    q: "Can you build AI into our product?",
-    a: "Yes. We build production-grade AI features on top of your data: LLM assistants and copilots, retrieval-augmented generation (RAG), agents, and machine-learning models, all with guardrails, evaluation, and monitoring. We start from the outcome and the data, not the demo, so what ships is safe and measurable.",
-  },
-  {
-    q: "Do you build mobile apps for iOS and Android?",
-    a: "We do. We take a mobile product from written specification to a signed build in both stores, native in Swift and Kotlin or cross-platform with React Native or Flutter. Every app is laid out properly for tablets rather than stretched, with offline-first data, push, deep links, and in-app payments where needed.",
-  },
-  {
-    q: "How do you keep software secure and compliant?",
-    a: "Security is engineered in, not bolted on. We use zero-trust architecture, automate evidence collection, and harden the delivery pipeline so SOC 2 and ISO 27001 readiness becomes continuous rather than an end-of-cycle scramble. Compliance ends up being a by-product of how we build.",
-  },
-  {
-    q: "What industries do you work with?",
-    a: "We work across regulated, high-stakes sectors: financial services, healthcare and life sciences, retail and eCommerce, logistics and mobility, SaaS and technology, public sector, energy and utilities, and education. Our discovery process gets us productive in a new domain quickly.",
-  },
-  {
-    q: "How do engagements and pricing work?",
-    a: "Choose the model that fits your stage: outcome-based fixed-scope projects, a dedicated squad embedded in your roadmap, specialist augmentation for a critical capability, or advisory and architecture reviews. Every model is staffed with senior people and run against clear, measurable outcomes. We scope and price each engagement to the outcome you need.",
-  },
-  {
-    q: "How quickly can you start delivering?",
-    a: "Fast, and safely. Engagements are senior-led from day one with no ramp-up tax, and we ship a production increment inside the first fortnight, then keep shipping in short cycles with the engineering controls that keep velocity from breaking things.",
+    q: "How do I choose a custom software development company?",
+    a: "Ask for the names and CVs of the engineers who will actually work on your project, not the agency average. Ask who owns the code and IP, and what happens at handover.",
+    link: { label: "How to choose a software development company", href: "/blog/how-to-choose-software-development-company" },
   },
   {
     q: "Do we own the code and the IP?",
-    a: "Completely. You get full ownership of the code, infrastructure, and documentation, with handover designed in from the start. There is no lock-in by obscurity, so your own team can run and extend what we build.",
+    a: "Yes, entirely, including during the engagement. There is no license-back, no retained component and no hosting lock-in.",
   },
   {
-    q: "Where is Pixorama based, and do you work remotely?",
-    a: "We are remote-first and senior-led, with distributed teams that align to your time zone and work with clients across regions. Founded in 2022, we operate as a hands-on engineering partner rather than a body shop.",
+    q: "What does custom software development cost?",
+    a: "It depends on scope, but we give you a cost envelope at the end of discovery rather than after you have committed.",
+    link: { label: "Mobile app development cost in the USA and Australia", href: "/blog/mobile-app-development-cost-usa-australia" },
+  },
+  {
+    q: "How quickly can you start?",
+    a: "Specialist augmentation typically within two weeks. A full squad in three to four.",
+  },
+  {
+    q: "Do you work with early-stage startups?",
+    a: "Yes, funded startups. If you are at the MVP stage, it is worth reading up on where to build it first.",
+    link: { label: "Where to build your MVP", href: "/blog/best-mvp-development-companies-india" },
   },
 ];
 
@@ -426,7 +429,7 @@ export const products: Product[] = [
     id: "pxo-ai",
     name: "PXO AI",
     tag: "AI platform",
-    status: "In active development",
+    status: "Live",
     blurb:
       "Design, deploy and operate AI voice and chat agents from one console, with retrieval, guardrails and per-call observability built in.",
     visual: "dash",

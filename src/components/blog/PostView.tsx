@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, LinkedIn } from "../Icons";
+import { LinkedIn } from "../Icons";
 import {
   type Post,
   extractHeadings,
@@ -13,25 +13,13 @@ import {
   renderMarkdown,
 } from "@/lib/blog";
 
-export function PostView({ slug, initial = null }: { slug: string; initial?: Post | null }) {
-  const [post, setPost] = useState<Post | null | undefined>(initial ?? undefined);
+/* The server resolves the post (and 404s missing ones or hidden drafts), so
+   this only adds the contents highlight and the editor's Edit link. */
+export function PostView({ post, more }: { post: Post; more: Post[] }) {
   const [editor, setEditor] = useState(false);
-  const [more, setMore] = useState<Post[]>([]);
+  useEffect(() => setEditor(isEditor()), []);
 
-  useEffect(() => {
-    setEditor(isEditor());
-    (async () => {
-      const [postRes, listRes] = await Promise.all([
-        fetch(`/api/posts/${slug}`).catch(() => null),
-        fetch("/api/posts").catch(() => null),
-      ]);
-      setPost(postRes?.ok ? (await postRes.json()).post : null);
-      const list: Post[] = listRes?.ok ? (await listRes.json()).posts : [];
-      setMore(list.filter((x) => x.slug !== slug).slice(0, 3));
-    })();
-  }, [slug]);
-
-  const headings = useMemo(() => (post ? extractHeadings(post.body) : []), [post]);
+  const headings = useMemo(() => extractHeadings(post.body), [post.body]);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   /* Highlights the TOC entry for whichever H2 is currently under the sticky
@@ -55,41 +43,6 @@ export function PostView({ slug, initial = null }: { slug: string; initial?: Pos
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [headings, post]);
-
-  if (post === undefined) return <section className="post"><div className="wrap" /></section>;
-
-  if (!post) {
-    return (
-      <section className="post">
-        <div className="wrap">
-          <div className="cmp__denied">
-            <b>That post does not exist.</b>
-            <span>It may have been deleted, or the link is wrong.</span>
-            <Link href="/blog" className="btn btn--brand">
-              Back to blog <ArrowRight className="arw" />
-            </Link>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  /* A draft is editor-only. Readers get the same answer as a missing post
-     rather than a hint that something unpublished exists. */
-  if (post.status === "draft" && !editor) {
-    return (
-      <section className="post">
-        <div className="wrap">
-          <div className="cmp__denied">
-            <b>That post is not published.</b>
-            <Link href="/blog" className="btn btn--brand">
-              Back to blog <ArrowRight className="arw" />
-            </Link>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section className="post">
@@ -163,8 +116,8 @@ export function PostView({ slug, initial = null }: { slug: string; initial?: Pos
 
         {headings.length ? (
           <aside className="post__toc">
-            <p className="post__tocT">On this page</p>
-            <nav>
+            <p className="post__tocT" id="toc-t">On this page</p>
+            <nav aria-labelledby="toc-t">
               {headings.map((h) => (
                 <a key={h.id} href={`#${h.id}`} className={h.id === activeId ? "is-active" : ""}>
                   {h.text}

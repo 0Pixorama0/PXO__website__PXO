@@ -1,0 +1,611 @@
+/* Proof cards in "Built like it is ours". Layout comes from home.module.css
+   (.proof, .own, .up, .where, .big); this file holds the card internals and
+   their transitions. The site stops motion for reduced-motion users; these
+   transitions are kept as an exception, so the transition and animation
+   rules use `.root …` selectors plus !important to win over the site-wide
+   reset. Pre-transition states hang off [data-in="false"]. */
+
+/* ---------- Shared card behaviour ---------- */
+.card {
+  position: relative;
+  overflow: hidden;
+}
+.root .card {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease !important;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 28px 50px -30px rgba(20, 10, 60, 0.35);
+}
+
+/* ---------- Ownership ---------- */
+.transfer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 22px;
+}
+.node {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 18px -12px rgba(40, 10, 120, 0.5);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* The client: an avatar with a violet ring and an "owned" tick. */
+.client {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, #5b2be8, #c13bd2);
+  box-shadow: 0 8px 18px -10px rgba(91, 43, 232, 0.8);
+}
+.client img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  object-fit: cover;
+}
+.badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #19c37d;
+  border: 2px solid #f1ecff;
+}
+.badge path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The pipe between the two: a dashed track with packets flowing to "You". */
+.pipe {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #c8bcf5 0 6px, transparent 6px 11px);
+}
+.pipe::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid #b4a5f0;
+  border-right: 2px solid #b4a5f0;
+  transform: translateY(-50%) rotate(45deg);
+}
+.pipe i {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 2px;
+  background: var(--v);
+  box-shadow: 0 0 10px rgba(91, 43, 232, 0.6);
+  opacity: 0;
+}
+.root .pipe i {
+  animation: proof-flow 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite !important;
+}
+.root .pipe i:nth-child(2) {
+  animation-delay: 0.8s !important;
+}
+.root .pipe i:nth-child(3) {
+  animation-delay: 1.6s !important;
+}
+@keyframes proof-flow {
+  0% {
+    left: 0;
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 8px);
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.deed {
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 30px 60px -40px rgba(40, 10, 120, 0.5);
+  overflow: hidden;
+}
+.deed ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deedTop,
+.deed li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 clamp(16px, 1.8vw, 24px);
+}
+.deedTop {
+  justify-content: space-between;
+  min-height: 46px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a86a3;
+}
+.deed li {
+  min-height: clamp(64px, 5.4vw, 76px);
+  border-top: 1px solid #efedf6;
+}
+.root .deed li {
+  transition: background 0.25s ease !important;
+}
+.deed li:hover {
+  background: #faf8ff;
+}
+.ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #f6f2ff, #ebe3ff);
+  box-shadow: inset 0 0 0 1px rgba(91, 43, 232, 0.1), 0 4px 10px -6px rgba(91, 43, 232, 0.45);
+  color: var(--v);
+}
+.root .ic {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s !important;
+}
+.deed li:hover .ic {
+  transform: scale(1.06) rotate(-4deg);
+  box-shadow: inset 0 0 0 1px rgba(91, 43, 232, 0.18), 0 8px 16px -8px rgba(91, 43, 232, 0.6);
+}
+.ic svg * {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ic svg .fillShape {
+  fill: #c9b8ff;
+  fill-opacity: 0.45;
+  stroke: none;
+}
+.lbl {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(15.5px, 1.2vw, 17px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+.lbl small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #77748f;
+}
+.owner {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.owner i {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px 6px 6px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+.from {
+  padding-left: 13px !important;
+  background: #ececf2;
+  color: var(--mute);
+  transform: translateY(-110%);
+  opacity: 0;
+}
+.to {
+  background: var(--v);
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(91, 43, 232, 0.9);
+}
+.toTick {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+.to svg path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.root[data-in="false"] .from {
+  transform: none;
+  opacity: 1;
+}
+.root[data-in="false"] .to {
+  transform: translateY(110%);
+  opacity: 0;
+}
+.root .from,
+.root .to {
+  transition:
+    transform 0.55s cubic-bezier(0.65, 0, 0.35, 1) calc(0.6s + var(--k, 0) * 0.28s),
+    opacity 0.55s ease calc(0.6s + var(--k, 0) * 0.28s) !important;
+}
+.deedFoot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px clamp(16px, 1.8vw, 24px);
+  border-top: 1px solid var(--line);
+  background: #fbfaff;
+  font-size: 13px;
+  font-weight: 500;
+  color: #5d5a76;
+}
+.deedFoot b {
+  margin-left: 2px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--v);
+}
+.progress {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #ece7fb;
+  overflow: hidden;
+}
+.progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #5b2be8, #8b5cf6);
+}
+.root[data-in="false"] .progress i {
+  width: 0;
+}
+.root .progress i {
+  transition: width 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.6s !important;
+}
+.sign {
+  flex: none;
+  width: 68px;
+  height: 22px;
+}
+.sign path {
+  fill: none;
+  stroke: #2a1580;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.root[data-in="false"] .sign path {
+  stroke-dashoffset: 1;
+}
+.root .sign path {
+  transition: stroke-dashoffset 1.1s ease-in-out 1.9s !important;
+}
+
+/* ---------- Uptime ---------- */
+.weeks {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 40px;
+  margin-top: 22px;
+}
+.weeks i {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #5aa8ff, #2e8bff);
+  transform-origin: bottom;
+}
+.weeks i[data-bad] {
+  height: 58%;
+  background: linear-gradient(180deg, #ffc94d, #ffa412);
+}
+.weeks i:hover {
+  filter: brightness(0.8);
+}
+/* Hover tooltip with the week's figure. */
+.weeks i::after {
+  content: attr(data-t);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #0d0d1a;
+  color: #fff;
+  font-size: 11.5px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.weeks i:hover::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+.root .weeks i::after {
+  transition:
+    opacity 0.15s,
+    translate 0.15s !important;
+}
+.root[data-in="false"] .weeks i {
+  transform: scaleY(0);
+}
+.root .weeks i {
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(0.2s + var(--k, 0) * 0.022s),
+    filter 0.2s !important;
+}
+.weeksAxis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #4d5c74;
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0 0;
+}
+.mini div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+}
+.mini dt {
+  font-size: 12px;
+  color: #4d5c74;
+}
+.mini dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.root[data-in="false"] .mini div {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.root .mini div {
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.root .mini div:nth-child(1) {
+  transition-delay: 1.3s !important;
+}
+.root .mini div:nth-child(2) {
+  transition-delay: 1.42s !important;
+}
+.root .mini div:nth-child(3) {
+  transition-delay: 1.54s !important;
+}
+
+/* ---------- Team timeline ---------- */
+.tl {
+  margin-top: 20px;
+}
+.tl ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tl li,
+.axis {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 12px;
+}
+.tl li {
+  padding: 10px 0;
+  border-top: 1px solid rgba(120, 80, 0, 0.16);
+}
+.who b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.who small {
+  font-size: 12.5px;
+  color: #6f6248;
+}
+/* One UTC day; the bar is that team's 09:00–18:00. */
+.lane {
+  position: relative;
+  height: 26px;
+  border-radius: 8px;
+  background: repeating-linear-gradient(90deg, rgba(120, 80, 0, 0.07) 0 1px, transparent 1px 25%),
+    rgba(120, 80, 0, 0.06);
+}
+.shift {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ffb31a, #ff8a3d);
+  box-shadow: 0 4px 10px -6px rgba(200, 90, 0, 0.8);
+  transform-origin: left;
+}
+.root[data-in="false"] .shift {
+  transform: scaleX(0);
+}
+.root .shift {
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(0.3s + var(--k, 0) * 0.15s) !important;
+}
+/* "Now" marker; rows line up, so the three read as one vertical line. */
+.now {
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  width: 2px;
+  margin-left: -1px;
+  background: #0d0d1a;
+  z-index: 1;
+}
+.tl li:first-child .now::before {
+  content: "Now";
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #0d0d1a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+.root[data-in="false"] .now {
+  opacity: 0;
+}
+.root .now {
+  transition:
+    opacity 0.4s ease 0.9s,
+    left 0.8s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.clock {
+  text-align: right;
+}
+.clock time {
+  display: block;
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.clock small {
+  font-size: 11.5px;
+  color: #8a7a55;
+}
+.clock small[data-on="true"] {
+  color: #0b7a57;
+  font-weight: 600;
+}
+.root .colon {
+  animation: proof-blink 2s steps(1) infinite !important;
+}
+@keyframes proof-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+.axis {
+  padding-top: 6px;
+}
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-style: normal;
+  color: #8a7a55;
+}
+.ticks i {
+  font-style: normal;
+}
+.tlFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px !important;
+  padding-top: 12px;
+  border-top: 1px solid rgba(120, 80, 0, 0.16);
+  font-size: 13px;
+  color: #5f5540;
+}
+.tlFoot i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b9a88a;
+}
+.tlFoot i[data-on="true"] {
+  background: #19c37d;
+}
+
+@media (max-width: 520px) {
+  .lbl small,
+  .sign {
+    display: none;
+  }
+  .tl li,
+  .axis {
+    grid-template-columns: 70px minmax(0, 1fr) 64px;
+    gap: 8px;
+  }
+  .clock time {
+    font-size: 19px;
+  }
+  .mini dd {
+    font-size: 15px;
+  }
+}

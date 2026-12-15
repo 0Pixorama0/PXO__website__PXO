@@ -43,6 +43,15 @@ src/
 public/img/       case-study & culture photography (brand-duotoned via CSS)
 ```
 
+## Homepage
+
+The homepage (`src/app/page.tsx`) is built from `src/components/home/`, with copy in
+`src/lib/home.ts` (product panels are in `Products.tsx`). It has its own light-only design:
+Archivo, styles scoped under `.hp` in `home.module.css`, smooth scroll and GSAP motion in
+`HomeShell.tsx`, and a three.js hero in `pixel-scene.ts`. Other pages keep the shared
+`Nav`, `Footer` and theme. The previous homepage sections are still in `components/sections/`.
+Its contact form posts to `/api/contact` and falls back to a pre-filled email without SMTP.
+
 ## Content
 
 All copy, metrics, capabilities, case studies, and contact details live in
@@ -65,17 +74,9 @@ calculated read time, comma-separated tags, cover URL or preset, date), a
 formatting toolbar that writes markdown into the selection, and Write, Preview
 or Split panes. Drafts are visible to editors only.
 
-Sign in from the blog index. The passphrase is `pixorama`, set in
-`src/lib/blog.ts`.
-
-### What this is not
-
-**There is no backend.** The sign-in is a client-side gate and posts are stored
-in `localStorage`, so edits exist only in the browser that made them and nothing
-is published to a server. It is enough to design and demonstrate the editing
-experience. Real publishing needs a database, an API and actual authentication,
-at which point `src/lib/blog.ts` is the only file that has to change: swap its
-read and write functions for API calls and every screen keeps working.
+Sign in from the blog index with the passphrase in the `EDITOR_PASSPHRASE` environment
+variable. Posts live in MongoDB (`MONGODB_URI`), and every write is checked against a signed
+session cookie (`JWT_SECRET`). See `.env.example`.
 
 Post bodies are escaped before rendering, so a post cannot inject markup.
 

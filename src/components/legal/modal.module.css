@@ -1,0 +1,323 @@
+/* Policy pop-up. Uses the global tokens so it follows light and dark mode.
+   Its short open animation stays on under reduced motion. */
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: clamp(12px, 4vh, 40px) 16px;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.dialog:not([open]) {
+  display: none;
+}
+.dialog::backdrop {
+  background: rgba(8, 8, 22, 0.55);
+  backdrop-filter: blur(6px);
+  animation: pm-fade 0.3s ease both !important;
+}
+.panel {
+  --violet-ink: #5b2be8;
+  --ink: #0d0d1a;
+  --ink-2: #3d3d52;
+  --muted: #6b6982;
+  --line: #e6e6f0;
+  --line-2: #efedf6;
+  --paper: #ffffff;
+  --paper-2: #f7f5ff;
+  --font-mono: var(--font-archivo, var(--font-manrope)), system-ui, sans-serif;
+  font-family: var(--font-archivo, var(--font-manrope)), system-ui, sans-serif;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  max-height: 100%;
+  border-radius: 28px;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgba(155, 63, 224, 0.08), transparent 60%),
+    radial-gradient(70% 50% at 0% 100%, rgba(91, 43, 232, 0.06), transparent 60%),
+    #fff;
+  color: var(--ink);
+  box-shadow: 0 50px 110px -40px rgba(40, 14, 120, 0.55), 0 0 0 1px rgba(91, 43, 232, 0.12);
+  animation: pm-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 3;
+  background: linear-gradient(90deg, #5b2be8, #9b3fe0 50%, #e05bd0);
+  transform-origin: left;
+  animation: pm-line 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.15s both !important;
+}
+@keyframes pm-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pm-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+}
+@keyframes pm-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 26px clamp(20px, 3.5vw, 36px) 18px;
+  border-bottom: 1px solid var(--line);
+}
+.eye {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--violet-ink);
+}
+.title {
+  margin-top: 8px;
+  font-size: clamp(1.8rem, 3.8vw, 2.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  color: var(--ink);
+}
+.meta {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(13, 13, 26, 0.05);
+  color: #6b6982;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s !important;
+}
+.x:hover {
+  transform: rotate(90deg);
+  background: #fdeceb;
+  color: #d93a2f;
+}
+.x path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px clamp(20px, 3.5vw, 36px) 32px;
+}
+.tabs {
+  position: sticky;
+  top: -20px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  margin: -20px calc(-1 * clamp(20px, 3.5vw, 36px)) 0;
+  padding: 12px clamp(20px, 3.5vw, 36px);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.tabs a:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--violet-ink) 40%, var(--line));
+}
+.tabs a[aria-current="page"] {
+  background: linear-gradient(135deg, #6a3af0, #5b2be8 45%, #8a3fe0);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(91, 43, 232, 0.9);
+}
+.tabs svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.intro {
+  margin: 22px 0 22px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px clamp(20px, 3.5vw, 36px);
+  border-top: 1px solid var(--line);
+  background: rgba(247, 245, 255, 0.8);
+}
+.foot a {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--violet-ink);
+  text-decoration: none;
+}
+.foot a:hover {
+  text-decoration: underline;
+}
+.foot button {
+  position: relative;
+  overflow: hidden;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6a3af0, #5b2be8 45%, #8a3fe0);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -12px rgba(91, 43, 232, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s !important;
+}
+.foot button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 30px -14px rgba(91, 43, 232, 0.95);
+}
+
+/* Hub cards */
+.lead {
+  font-size: 15.5px;
+  color: var(--muted);
+}
+.cards {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--violet-ink) 40%, var(--line));
+  background: var(--paper-2);
+  transform: translateX(3px);
+}
+.card b {
+  display: block;
+  font-size: 16px;
+}
+.card small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.card i {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--violet-ink);
+  font-weight: 700;
+}
+.cardIc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--violet-ink);
+  background: color-mix(in srgb, var(--violet-ink) 12%, transparent);
+}
+.cardIc svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 600px) {
+  .dialog {
+    padding: 0;
+    place-items: end stretch;
+  }
+  .panel {
+    width: 100%;
+    max-height: 92%;
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+/* Policy text inside the pop-up, in the homepage's type and colours. */
+.scroll h2 {
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.scroll h2 > span:first-child {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.scroll p,
+.scroll li {
+  color: var(--ink-2);
+}
+.scroll section a,
+.intro a {
+  color: var(--violet-ink);
+}
+.scroll section:first-of-type {
+  border-radius: 20px;
+}

@@ -50,7 +50,7 @@ export function readingTime(body: string) {
 export function formatDate(iso: string) {
   const d = new Date(iso);
   if (Number.isNaN(+d)) return iso;
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 /* --- Markdown, small on purpose -------------------------------------------
@@ -62,12 +62,18 @@ function esc(s: string) {
   return s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/* Only ordinary link targets; anything else (javascript:, data:) is dropped. */
+function safeHref(url: string) {
+  return /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(url) ? url : "#";
 }
 
 function inline(s: string) {
   return esc(s)
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" rel="noreferrer">$1</a>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, url) => `<a href="${safeHref(url)}" rel="noreferrer">${text}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|\W)\*([^*]+)\*/g, "$1<em>$2</em>")
     .replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -158,7 +164,6 @@ export function renderMarkdown(md: string): string {
    just gets a 401 back from the first save attempt. */
 
 const GATE = "pixorama.blog.editor";
-export const EDITOR_PASSPHRASE = "pixorama";
 
 export function isEditor() {
   if (typeof window === "undefined") return false;

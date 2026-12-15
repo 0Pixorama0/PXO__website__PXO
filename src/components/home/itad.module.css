@@ -1,0 +1,336 @@
+/* AI ITAD inspection mock (products card). The parent mock slot zooms it
+   up, so base sizes are small. */
+
+.frame {
+  padding: 8px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 40px 80px -30px rgba(0, 60, 40, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.card {
+  padding: 14px 14px 10px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #ffffff 0%, #f4fbf8 60%, #eaf7f1 100%);
+  color: #0d1b16;
+  font-size: 9.5px;
+  line-height: 1.35;
+  text-align: left;
+}
+.card p {
+  margin: 0;
+}
+
+/* Header */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dcebe4;
+}
+.hero {
+  flex: none;
+}
+.titles {
+  flex: 1;
+  min-width: 0;
+}
+.titles b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.titles small {
+  display: block;
+  margin-top: 2px;
+  color: #4b5b55;
+  font-size: 9px;
+}
+.live {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #a8e6cc;
+  background: #e5f8ef;
+  color: #0b7a57;
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+.live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #19c37d;
+  animation: itad-pulse 1.6s ease-in-out infinite;
+}
+@keyframes itad-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Body: steps + AI scan */
+.body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+}
+.steps {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: itad-step 0.5s ease-out both;
+}
+@keyframes itad-step {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+/* connector between step dots */
+.steps li + li::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: -14px;
+  width: 2px;
+  height: 14px;
+  background: #9fdcc3;
+}
+.dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #2fd39a, #0f9a71);
+  box-shadow:
+    0 0 0 3px #d9f5e9,
+    0 3px 8px -3px rgba(15, 154, 113, 0.7);
+}
+.steps li:last-child .dot {
+  background: none;
+  box-shadow: none;
+}
+.txt {
+  flex: 1;
+  min-width: 0;
+}
+.txt b {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.txt small {
+  display: block;
+  color: #5b6b65;
+  font-size: 8px;
+}
+.cert {
+  flex: none;
+  filter: drop-shadow(0 3px 5px rgba(40, 70, 110, 0.18));
+}
+
+.scan {
+  flex: none;
+  width: 40%;
+  padding: 5px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #e1ece7;
+  box-shadow: 0 10px 20px -12px rgba(0, 60, 40, 0.35);
+}
+.screen {
+  position: relative;
+  aspect-ratio: 3 / 2.1;
+  border-radius: 7px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 40%, #12423a 0%, #0a2622 60%, #061815 100%);
+}
+.wire {
+  position: absolute;
+  inset: 6% 4%;
+  width: 92%;
+  height: 88%;
+  filter: drop-shadow(0 0 2px rgba(62, 230, 168, 0.7));
+}
+.beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 26%;
+  background: linear-gradient(180deg, transparent, rgba(62, 230, 168, 0.28) 70%, rgba(62, 230, 168, 0.9) 100%);
+  border-bottom: 1px solid #3ee6a8;
+  animation: itad-sweep 2.8s ease-in-out infinite alternate;
+  opacity: 0.85;
+}
+@keyframes itad-sweep {
+  from {
+    transform: translateY(-30%);
+  }
+  to {
+    transform: translateY(300%);
+  }
+}
+.corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: #3ee6a8;
+  border-style: solid;
+  border-width: 0;
+}
+.tl {
+  left: 5px;
+  top: 5px;
+  border-left-width: 1.5px;
+  border-top-width: 1.5px;
+}
+.tr {
+  right: 5px;
+  top: 5px;
+  border-right-width: 1.5px;
+  border-top-width: 1.5px;
+}
+.bl {
+  left: 5px;
+  bottom: 5px;
+  border-left-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+.br {
+  right: 5px;
+  bottom: 5px;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+.scan p {
+  padding: 5px 2px 1px;
+  font-size: 8.5px;
+}
+.scan em {
+  font-style: normal;
+  font-weight: 700;
+  color: #0b9a6c;
+}
+
+/* Footer badges */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  padding-top: 8px;
+  border-top: 1px solid #dcebe4;
+  color: #4b5b55;
+  font-size: 8.5px;
+}
+.foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.foot svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Scan motion. One 5.6s cycle: the beam sweeps down and back, the
+   wireframe redraws, and each detection point pings as the beam reaches
+   it. The site stops motion for reduced-motion users; this panel is kept
+   as an exception (the waveform on the PXO AI card is the other), so the
+   selectors carry extra weight and !important. */
+.screen .beam {
+  animation: itad-sweep 2.8s ease-in-out infinite alternate !important;
+}
+.screen .draw path {
+  stroke-dasharray: 1;
+  animation: itad-draw 5.6s ease-in-out infinite !important;
+}
+@keyframes itad-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  35%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+.screen .hit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: itad-hit 2.8s ease-out infinite !important;
+}
+@keyframes itad-hit {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  30% {
+    transform: scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+}
+.screen .corner {
+  animation: itad-breathe 2.8s ease-in-out infinite !important;
+}
+@keyframes itad-breathe {
+  50% {
+    opacity: 0.4;
+  }
+}
+.screen .wire {
+  animation: itad-glow 2.8s ease-in-out infinite !important;
+}
+@keyframes itad-glow {
+  50% {
+    filter: drop-shadow(0 0 4px rgba(62, 230, 168, 0.95));
+  }
+}
+
+@media (max-width: 520px) {
+  .body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .scan {
+    width: auto;
+  }
+  .live {
+    display: none;
+  }
+}
