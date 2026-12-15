@@ -178,11 +178,12 @@ export function Faq() {
   );
 }
 
-export function HomeFooter() {
+/* `base` works as in Header: "/" when the footer sits on another page. */
+export function HomeFooter({ base = "" }: { base?: string }) {
   const k = (n: number) => ({ "--k": n }) as CSSProperties;
   const links = (items: { href: string; label: string }[]) =>
     items.map((l, i) => (
-      <a key={l.label} href={l.href} style={{ "--i": i } as CSSProperties}>
+      <a key={l.label} href={l.href.startsWith("#") ? base + l.href : l.href} style={{ "--i": i } as CSSProperties}>
         {l.label}
       </a>
     ));

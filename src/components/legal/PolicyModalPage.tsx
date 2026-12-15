@@ -3,7 +3,7 @@ import { policies, policy, type PolicyKey } from "@/lib/legal";
 import { docs } from "./docs";
 import { PolicyArticle } from "./PolicyArticle";
 import { PolicyModal } from "./PolicyModal";
-import { PolicyIcon } from "./LegalPage";
+import { PolicyIcon } from "./PolicyIcon";
 import t from "./modal.module.css";
 
 /* What an intercepted policy route renders: the policy inside the pop-up,

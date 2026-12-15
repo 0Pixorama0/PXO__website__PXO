@@ -5,7 +5,10 @@ import { LogoMark } from "../Logo";
 import { homeNav } from "@/lib/home";
 import s from "./home.module.css";
 
-export function Header() {
+/* `base` is "/" on pages other than the homepage, so the section links
+   ("#products") go back to the homepage instead of nowhere. */
+export function Header({ base = "" }: { base?: string }) {
+  const to = (href: string) => (href.startsWith("#") ? base + href : href);
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -27,22 +30,22 @@ export function Header() {
     <header className={solid || open ? s.solid : undefined}>
       <div className={s.wrap}>
         <nav className={s.nav} aria-label="Main">
-          <a className={s.logo} href="#main">
+          <a className={s.logo} href={base || "#main"}>
             <LogoMark size={46} id="home-nav" />
             Pixorama
           </a>
           <div className={s.links}>
             {homeNav.map((n) => (
-              <a key={n.href} href={n.href}>
+              <a key={n.href} href={to(n.href)}>
                 {n.label}
               </a>
             ))}
           </div>
           <div className={s.navr}>
-            <a className={`${s.txt} ${s.navContact}`} href="#contact">
+            <a className={`${s.txt} ${s.navContact}`} href={to("#contact")}>
               Contact
             </a>
-            <a className={s.btn} href="#contact">
+            <a className={s.btn} href={to("#contact")}>
               Book a discovery call
             </a>
             <button
@@ -61,11 +64,11 @@ export function Header() {
         </nav>
         <div className={`${s.drawer} ${open ? s.open : ""}`} id="home-drawer" onClick={() => setOpen(false)}>
           {homeNav.map((n) => (
-            <a key={n.href} href={n.href}>
+            <a key={n.href} href={to(n.href)}>
               {n.label}
             </a>
           ))}
-          <a href="#contact">Contact</a>
+          <a href={to("#contact")}>Contact</a>
         </div>
       </div>
     </header>

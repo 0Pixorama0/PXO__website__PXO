@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
 import { About, Faq, HomeFooter, Process, Services } from "@/components/home/Sections";
 import { Contact } from "@/components/home/Contact";
 import { Header } from "@/components/home/Header";
@@ -9,14 +8,7 @@ import { Products } from "@/components/home/Products";
 import s from "@/components/home/home.module.css";
 import { ContactBubbles } from "@/components/ContactBubbles";
 import { JsonLd } from "@/components/JsonLd";
-
-/* Variable weight and width: headings are set slightly expanded. */
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
-  display: "swap",
-});
+import { archivo } from "@/lib/fonts";
 
 const title = "Pixorama | AI software development company";
 const ogTitle = "Pixorama | AI software, built to ship";

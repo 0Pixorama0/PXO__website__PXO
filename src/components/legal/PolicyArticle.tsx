@@ -8,14 +8,18 @@ export function PolicyArticle({
   glance,
   sections,
   idPrefix = "",
+  reveal = false,
 }: {
   glance: string[];
   sections: LegalSection[];
   idPrefix?: string;
+  /** Mark the blocks for LegalReveal (full page only). */
+  reveal?: boolean;
 }) {
+  const r = reveal ? { "data-r": "" } : {};
   return (
-    <>
-      <section className={t.glance} aria-labelledby={`${idPrefix}glance-h`}>
+    <div className={t.art}>
+      <section className={t.glance} {...r} aria-labelledby={`${idPrefix}glance-h`}>
         <h2 id={`${idPrefix}glance-h`}>At a glance</h2>
         <ul>
           {glance.map((g) => (
@@ -26,7 +30,7 @@ export function PolicyArticle({
       </section>
 
       {sections.map((s, i) => (
-        <section key={s.id} id={`${idPrefix}${s.id}`} className={t.sec} aria-labelledby={`${idPrefix}${s.id}-h`}>
+        <section key={s.id} id={`${idPrefix}${s.id}`} className={t.sec} {...r} aria-labelledby={`${idPrefix}${s.id}-h`}>
           <h2 id={`${idPrefix}${s.id}-h`}>
             <span className={t.num}>{String(i + 1).padStart(2, "0")}</span>
             {s.title}
@@ -34,6 +38,6 @@ export function PolicyArticle({
           <div className={t.body}>{s.body}</div>
         </section>
       ))}
-    </>
+    </div>
   );
 }
