@@ -26,9 +26,10 @@ export default function LegalHub() {
           </p>
         }
         facts={[
-          { label: "Last updated", value: <time dateTime={LEGAL_UPDATED_ISO}>{LEGAL_UPDATED}</time> },
-          { label: "Questions", value: <a href={`mailto:${mail}`}>{mail}</a> },
+          { label: "Last updated", value: <time dateTime={LEGAL_UPDATED_ISO}>{LEGAL_UPDATED}</time>, icon: "date" },
+          { label: "Questions", value: <a href={`mailto:${mail}`}>{mail}</a>, icon: "mail" },
         ]}
+        stack={{ front: "all", title: "Four policies", text: "Privacy, terms, cookies and AI use, in plain language." }}
       />
       <div className={t.wrap}>
         <div className={t.hubGrid}>
