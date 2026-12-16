@@ -500,7 +500,7 @@
   flex: 1 1 340px;
 }
 .hp .products {
-  background: var(--band);
+  background: #fff;
 }
 .hp .stack {
   display: flex;
