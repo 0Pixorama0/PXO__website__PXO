@@ -2,17 +2,54 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
+/* The hero's block scene: a 9 x 9 field of glossy "pixels" drops in, then
+   the blocks lift off and build the PX mark, bottom row first. Once built,
+   the cursor pushes blocks out of the wall and they spring back, and every
+   few seconds a ripple rolls across the letters. The blocks the mark does not
+   need hop down in front of it. */
+
 const N = 9;
 const GAP = 1.08;
 const SIZE = 0.94;
+const BLANK = "#F2F0FA";
 const PALETTE = ["#5B2BE8", "#FF5A36", "#2E8BFF", "#FFB31A", "#FF4FA3"];
+/* Left to right across the mark: blue, violet, pink, coral, amber. */
+const SPECTRUM = ["#2E8BFF", "#5B2BE8", "#9B3FE0", "#FF4FA3", "#FF5A36", "#FFB31A"];
 
-type Cell = {
-  x: number;
-  z: number;
-  d: number;
+/* The mark, one character per block. Two-block strokes keep it chunky. */
+const MARK = [
+  "######...##...##",
+  "#######..##...##",
+  "##...##...##.##.",
+  "##...##....###..",
+  "#######....###..",
+  "######.....###..",
+  "##........##.##.",
+  "##.......##...##",
+  "##.......##...##",
+];
+const ROWS = MARK.length;
+const COLS = MARK[0].length;
+
+const BUILD_AT = 1.35;
+const ROW_STEP = 0.085;
+const FLIGHT = 0.95;
+const RIPPLE_FIRST = 4.2;
+const RIPPLE_EVERY = 4.8;
+
+type Cube = {
+  /* resting place in the field */
+  gx: number;
+  gz: number;
+  /* place in the mark, or on the floor for spares */
+  tx: number;
+  ty: number;
+  tz: number;
+  spare: boolean;
   delay: number;
-  lift: number;
+  spin: THREE.Vector3;
+  arc: number;
+  push: number;
   vel: number;
   phase: number;
   hop: number;
@@ -20,26 +57,12 @@ type Cell = {
   to: THREE.Color;
 };
 
-const BLANK = "#F2F0FA";
-
-/* Colour wave: every few seconds a ripple crosses the field, and each block
-   hops, flips half a turn and lands in a new colour as it passes. */
-const WAVE_FIRST = 2.6;
-const WAVE_EVERY = 5.5;
-const WAVE_SPREAD = 0.11;
-const WAVE_FLIP = 1.05;
-const WAVE_ORIGINS = [
-  [-4.3, 4.3],
-  [4.3, -4.3],
-  [0, 0],
-  [4.3, 4.3],
-];
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (p: number) => p * p * p * (p * (p * 6 - 15) + 10);
-
 const easeBack = (p: number) => 1 + 2.5 * Math.pow(p - 1, 3) + 1.5 * Math.pow(p - 1, 2);
+const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 
-/* A 9 x 9 field of glossy rounded "pixels" that rise under the pointer.
-   Returns a cleanup function, or undefined when WebGL is unavailable. */
+/* Returns a cleanup function, or undefined when WebGL is unavailable. */
 export function mountPixelScene(
   host: HTMLElement,
   onReady: () => void,
@@ -47,7 +70,6 @@ export function mountPixelScene(
 ): (() => void) | undefined {
   const hero = host.closest<HTMLElement>("[data-hero]") ?? host;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   const small = window.innerWidth < 760;
 
   let renderer: THREE.WebGLRenderer;
@@ -72,7 +94,7 @@ export function mountPixelScene(
   const env = small ? pmrem.fromScene(room, 0, 0.1, 100, { size: 64 }) : pmrem.fromScene(room, 0.04);
   scene.environment = env.texture;
 
-  const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 300);
   const group = new THREE.Group();
   scene.add(group);
 
@@ -97,35 +119,98 @@ export function mountPixelScene(
   mesh.frustumCulled = false;
   group.add(mesh);
 
-  /* Seeded, so the colour pattern is the same on every visit. */
+  /* Seeded, so the scene is the same on every visit. */
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const cells: Cell[] = [];
+
+  /* Places in the mark, bottom-left at x = -width/2, y = 0. */
+  const targets: { x: number; y: number; row: number; col: number }[] = [];
+  MARK.forEach((line, r) =>
+    [...line].forEach((ch, c) => {
+      if (ch !== "#") return;
+      const row = ROWS - 1 - r;
+      targets.push({ x: (c - (COLS - 1) / 2) * GAP, y: row * GAP, row, col: c });
+    }),
+  );
+
+  /* The field, sorted left to right so each block flies roughly straight up
+     to its letter instead of crossing the others. */
+  const field: { x: number; z: number }[] = [];
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < N; j++) field.push({ x: (i - (N - 1) / 2) * GAP, z: (j - (N - 1) / 2) * GAP });
+  const spareCount = field.length - targets.length;
+  /* Spares are picked evenly through the field, then the rest go to the mark. */
+  const spareIdx = new Set(Array.from({ length: spareCount }, (_, i) => Math.floor(((i + 0.5) * field.length) / spareCount)));
+  const builders = field.filter((_, i) => !spareIdx.has(i)).sort((a, b) => a.x - b.x || a.z - b.z);
+  const sortedTargets = [...targets].sort((a, b) => a.x - b.x || a.y - b.y);
+
+  const cubes: Cube[] = [];
   const col = new THREE.Color();
-  for (let i = 0; i < N; i++) {
-    for (let j = 0; j < N; j++) {
-      const x = (i - (N - 1) / 2) * GAP;
-      const z = (j - (N - 1) / 2) * GAP;
-      const d = Math.hypot(x, z);
-      const coloured = rnd() < 0.44;
-      col.set(coloured ? PALETTE[Math.floor(rnd() * PALETTE.length)] : BLANK);
-      mesh.setColorAt(cells.length, col);
-      cells.push({
-        x,
-        z,
-        d,
-        delay: d * 0.085 + rnd() * 0.18,
-        lift: 0,
+  const startColour = () => (rnd() < 0.44 ? PALETTE[Math.floor(rnd() * PALETTE.length)] : BLANK);
+
+  builders.forEach((g, i) => {
+    const t = sortedTargets[i];
+    /* Mostly a smooth sweep through the spectrum, with the odd neighbour mixed in. */
+    const u = (t.col / (COLS - 1)) * 0.85 + (t.row / (ROWS - 1)) * 0.15;
+    const jitter = rnd() < 0.18 ? (rnd() < 0.5 ? -1 : 1) : 0;
+    const k = Math.min(SPECTRUM.length - 1, Math.max(0, Math.floor(u * SPECTRUM.length) + jitter));
+    cubes.push({
+      gx: g.x,
+      gz: g.z,
+      tx: t.x,
+      ty: t.y,
+      tz: 0,
+      spare: false,
+      delay: BUILD_AT + t.row * ROW_STEP + t.col * 0.012 + rnd() * 0.07,
+      spin: new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(Math.PI * 2),
+      arc: 2.2 + rnd() * 1.6,
+      push: 0,
+      vel: 0,
+      phase: rnd() * Math.PI * 2,
+      hop: 0,
+      from: new THREE.Color(startColour()),
+      to: new THREE.Color(SPECTRUM[k]),
+    });
+  });
+
+  /* Spare blocks land on the floor in front of the mark and keep hopping. */
+  const spareSpots = [
+    [-7.4, 2.6],
+    [-5.2, 4.1],
+    [-2.6, 2.9],
+    [1.4, 4.3],
+    [3.9, 2.7],
+    [6.3, 3.9],
+    [8.2, 2.4],
+    [-8.6, 4.4],
+  ];
+  field
+    .filter((_, i) => spareIdx.has(i))
+    .forEach((g, i) => {
+      const [sx, sz] = spareSpots[i % spareSpots.length];
+      const c = i % 3 === 0 ? BLANK : PALETTE[i % PALETTE.length];
+      cubes.push({
+        gx: g.x,
+        gz: g.z,
+        tx: sx,
+        ty: 0,
+        tz: sz,
+        spare: true,
+        delay: BUILD_AT + 0.3 + i * 0.09,
+        spin: new THREE.Vector3(0, (rnd() - 0.5) * Math.PI, 0),
+        arc: 1.4 + rnd(),
+        push: 0,
         vel: 0,
         phase: rnd() * Math.PI * 2,
-        hop: coloured ? 0.18 + rnd() * 0.35 : rnd() * 0.12,
-        from: col.clone(),
-        to: col.clone(),
+        hop: 0.25 + rnd() * 0.45,
+        from: new THREE.Color(startColour()),
+        to: new THREE.Color(c),
       });
-    }
-  }
+    });
 
-  const groundGeo = new THREE.PlaneGeometry(80, 80);
+  cubes.forEach((c, k) => mesh.setColorAt(k, c.from));
+
+  const groundGeo = new THREE.PlaneGeometry(120, 120);
   const groundMat = new THREE.ShadowMaterial({ opacity: 0.1 });
   const ground = new THREE.Mesh(groundGeo, groundMat);
   ground.rotation.x = -Math.PI / 2;
@@ -134,40 +219,40 @@ export function mountPixelScene(
   scene.add(ground);
 
   const sun = new THREE.DirectionalLight("#ffffff", 2.4);
-  sun.position.set(-7, 16, 9);
+  sun.position.set(-8, 18, 14);
   sun.castShadow = true;
   sun.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024);
-  Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 50 });
+  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 });
   sun.shadow.radius = 7;
   sun.shadow.bias = -0.0004;
-  scene.add(sun, new THREE.HemisphereLight("#ffffff", "#e9e5f7", 0.55));
+  scene.add(sun, new THREE.HemisphereLight("#ffffff", "#e9e5f7", 0.6));
 
-  /* The cube under the cursor springs up and floats; the ones beside it stir.
-     Picking uses the resting tops of the cubes, not the moving meshes, so a
-     cube cannot lift itself out from under the cursor and flicker. */
+  /* The cursor is traced onto the face of the mark: blocks near it are pushed
+     out toward the viewer and tumble a little, then spring back. */
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
-  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -SIZE / 2);
+  const face = new THREE.Plane(new THREE.Vector3(0, 0, 1), -SIZE / 2);
   const hit = new THREE.Vector3();
-  let pointer: { x: number; z: number } | null = null;
+  const inv = new THREE.Matrix4();
+  const localRay = new THREE.Ray();
+  const halfW = (COLS * GAP) / 2;
+  let pointer: { x: number; y: number } | null = null;
   let px = 0;
   let py = 0;
+  let built = false;
   const onMove = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     px = ndc.x;
     py = ndc.y;
     ray.setFromCamera(ndc, camera);
-    if (ray.ray.intersectPlane(plane, hit)) {
-      group.worldToLocal(hit);
-      const edge = ((N - 1) / 2) * GAP;
-      const inside = Math.abs(hit.x) < edge + GAP && Math.abs(hit.z) < edge + GAP;
-      const snap = (v: number) => {
-        const half = (N - 1) / 2;
-        return (Math.min(N - 1, Math.max(0, Math.round(v / GAP + half))) - half) * GAP;
-      };
-      pointer = inside ? { x: snap(hit.x), z: snap(hit.z) } : null;
-    } else pointer = null;
+    inv.copy(group.matrixWorld).invert();
+    localRay.copy(ray.ray).applyMatrix4(inv);
+    pointer = null;
+    if (built && localRay.intersectPlane(face, hit)) {
+      const inside = Math.abs(hit.x) < halfW + 1 && hit.y > -1 && hit.y < ROWS * GAP + 1;
+      if (inside) pointer = { x: hit.x, y: hit.y };
+    }
     if (pointer) host.dataset.hot = "";
     else delete host.dataset.hot;
   };
@@ -176,69 +261,77 @@ export function mountPixelScene(
     delete host.dataset.hot;
   };
 
-  /* Waves are derived from the clock. Starting one reshuffles the existing
-     colours, so the mix of white and coloured blocks never drifts. */
-  let wave = -1;
-  const startWave = (n: number) => {
-    wave = n;
-    const colours = cells.map((c) => c.to.clone());
-    for (let i = colours.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [colours[i], colours[j]] = [colours[j], colours[i]];
-    }
-    cells.forEach((c, i) => {
-      c.from.copy(c.to);
-      c.to.copy(colours[i]);
-    });
-  };
-
   const dummy = new THREE.Object3D();
+  const centre = new THREE.Vector3();
   let rx = 0;
   let ry = 0;
   let prev = 0;
   const draw = (t: number) => {
     const dt = Math.min(0.033, Math.max(0, t - prev));
     prev = t;
-    const n = Math.floor((t - WAVE_FIRST) / WAVE_EVERY);
-    if (n > wave) startWave(n);
-    const waveT = t - WAVE_FIRST - wave * WAVE_EVERY;
-    const [ox, oz] = WAVE_ORIGINS[Math.max(0, wave) % WAVE_ORIGINS.length];
     const scrolled = reduce ? 0 : Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight));
-    ry += ((reduce ? 0 : px * 0.12) - ry) * 0.05;
+    ry += ((reduce ? 0 : px * 0.16) - ry) * 0.05;
     rx += ((reduce ? 0 : -py * 0.05) - rx) * 0.05;
-    group.rotation.set(rx, -0.18 + ry + (reduce ? 0 : Math.sin(t * 0.12) * 0.05) + scrolled * 0.5, 0);
+    group.rotation.set(rx, -0.34 + ry + (reduce ? 0 : Math.sin(t * 0.14) * 0.06) + scrolled * 0.45, 0);
 
-    cells.forEach((c, k) => {
-      const p = reduce ? 1 : Math.min(1, Math.max(0, (t - 0.25 - c.delay) / 0.95));
-      const drop = (1 - easeBack(p)) * 9;
-      let target = 0;
-      if (pointer) {
-        const dist = Math.hypot(c.x - pointer.x, c.z - pointer.z);
-        target = dist < 0.1 ? 1.35 : 0.42 * Math.exp(-(dist * dist) / 1.6);
+    built = t > BUILD_AT + ROWS * ROW_STEP + COLS * 0.012 + FLIGHT + 0.1;
+    const rippleN = Math.floor((t - RIPPLE_FIRST) / RIPPLE_EVERY);
+    const rippleT = t - RIPPLE_FIRST - rippleN * RIPPLE_EVERY;
+    const rippleFromLeft = rippleN % 2 === 0;
+
+    cubes.forEach((c, k) => {
+      /* 1. the field drops in */
+      /* The build is a one-off entrance, so it plays even with reduced
+         motion, as the other homepage entrances do; the continuous motion
+         after it (sway, ripple, hop, scroll) is what reduced motion drops. */
+      const enter = clamp01((t - 0.2 - Math.hypot(c.gx, c.gz) * 0.06) / 0.9);
+      const drop = (1 - easeBack(enter)) * 9;
+      /* 2. the block flies to its place */
+      const f = clamp01((t - c.delay) / FLIGHT);
+      const e = easeInOut(f);
+      const x = c.gx + (c.tx - c.gx) * e;
+      const z = c.gz + (c.tz - c.gz) * e;
+      let y = c.ty * e + Math.sin(Math.PI * e) * c.arc + drop;
+      mesh.setColorAt(k, col.lerpColors(c.from, c.to, smooth(clamp01(f * 1.4))));
+
+      /* 3. once placed: idle, ripple and the cursor */
+      let pz = 0;
+      let rotX = (1 - e) * c.spin.x;
+      let rotY = (1 - e) * c.spin.y;
+      let rotZ = (1 - e) * c.spin.z;
+      if (c.spare) {
+        if (!reduce && f >= 1) y += Math.abs(Math.sin(t * 1.6 + c.phase)) * c.hop;
+      } else if (f >= 1) {
+        let target = 0;
+        if (pointer) {
+          const d2 = (c.tx - pointer.x) ** 2 + (c.ty - pointer.y) ** 2;
+          target = 1.9 * Math.exp(-d2 / 1.3);
+        }
+        /* Slightly underdamped spring: a small overshoot out, a soft return. */
+        c.vel += ((target - c.push) * 90 - c.vel * 11) * dt;
+        c.push += c.vel * dt;
+        const held = clamp01(c.push);
+        pz = c.push + (reduce ? 0 : Math.sin(t * 1.3 + c.tx * 0.35 + c.ty * 0.5) * 0.06);
+        rotX += held * 0.35;
+        rotY += held * 0.25;
+        if (!reduce && rippleN >= 0) {
+          const lead = rippleFromLeft ? c.tx + halfW : halfW - c.tx;
+          const q = clamp01((rippleT - lead * 0.05 - c.ty * 0.02) / 0.6);
+          const bump = Math.sin(q * Math.PI);
+          pz += bump * 0.7;
+          rotX += smooth(q) * (Math.PI / 2);
+        }
       }
-      /* Slightly underdamped spring: a small overshoot up, a soft landing. */
-      c.vel += ((target - c.lift) * 90 - c.vel * 11) * dt;
-      c.lift += c.vel * dt;
-      const held = Math.min(1, Math.max(0, c.lift));
-      const bob = Math.sin(t * 2.6 + c.phase) * 0.09 * held;
-      const idle = reduce
-        ? c.hop * 0.6
-        : (Math.sin(t * 1.1 + c.phase) * 0.5 + 0.5) * c.hop + Math.sin(t * 0.8 + c.x * 0.5 + c.z * 0.3) * 0.1;
 
-      const q =
-        wave < 0 ? 0 : Math.min(1, Math.max(0, (waveT - Math.hypot(c.x - ox, c.z - oz) * WAVE_SPREAD) / WAVE_FLIP));
-      mesh.setColorAt(k, col.lerpColors(c.from, c.to, smooth(q)));
-      /* Reduced motion keeps the colour change and drops the movement. */
-      const jump = reduce ? 0 : Math.sin(q * Math.PI) * 1.25;
-      const flip = reduce ? 0 : smooth(q) * Math.PI;
-
-      dummy.position.set(c.x, Math.max(0, idle + c.lift + bob) + jump + drop + scrolled * c.d * 0.35, c.z);
-      dummy.rotation.set(
-        held * (0.16 + Math.sin(t * 1.7 + c.phase) * 0.07) + flip,
-        held * 0.35,
-        -held * (0.12 + Math.cos(t * 1.4 + c.phase) * 0.07),
+      /* Scrolling away loosens the mark, as if it is coming apart again. */
+      const loosen = scrolled * (c.spare ? 0.6 : 1);
+      dummy.position.set(
+        x + loosen * c.tx * 0.12,
+        Math.max(0, y) + loosen * (c.ty * 0.25 + 0.4),
+        z + pz + loosen * Math.sin(c.phase) * 2.2,
       );
-      dummy.scale.setScalar(0.55 + 0.45 * Math.min(1, p * 1.4));
+      dummy.rotation.set(rotX + loosen * c.spin.x * 0.2, rotY + loosen * c.spin.y * 0.2, rotZ);
+      dummy.scale.setScalar(0.55 + 0.45 * Math.min(1, enter * 1.4));
       dummy.updateMatrix();
       mesh.setMatrixAt(k, dummy.matrix);
     });
@@ -253,9 +346,13 @@ export function mountPixelScene(
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const dist = camera.aspect < 1.05 ? 34 : 30;
-    camera.position.set(dist * 0.62, dist * 0.6, dist * 0.68);
-    camera.lookAt(0, 0.4, 0);
+    /* Frame the whole mark: narrower boxes need the camera further back. */
+    const fit = Math.max(1, 1.15 / camera.aspect);
+    const dist = 57 * fit;
+    const el = 0.27;
+    centre.set(0.2, (ROWS * GAP) / 2 - 0.2, 1.2);
+    camera.position.set(0, centre.y + Math.sin(el) * dist, centre.z + Math.cos(el) * dist);
+    camera.lookAt(centre);
     camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize);
@@ -286,12 +383,15 @@ export function mountPixelScene(
     const now = performance.now();
     if (isShown()) {
       hiddenAt = 0;
-      /* Each turn replays the entrance and restarts the wave clock. */
+      /* Each turn replays the build from the field. */
       if (!playing) {
         playing = true;
         t0 = now;
         prev = 0;
-        wave = -1;
+        cubes.forEach((c) => {
+          c.push = 0;
+          c.vel = 0;
+        });
       }
     } else {
       /* Keep moving through the fade out, then stop drawing. */
