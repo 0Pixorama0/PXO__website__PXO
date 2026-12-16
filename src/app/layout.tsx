@@ -88,11 +88,11 @@ export const metadata: Metadata = {
        URLs — favicons ignore normal cache headers otherwise. Bump again
        if the mark changes and it doesn't pick up. */
     icon: [
-      { url: "/favicon.ico?v=5", sizes: "48x48" },
-      { url: "/favicon.svg?v=5", type: "image/svg+xml" },
-      { url: "/icon-192.png?v=5", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.ico?v=6", sizes: "48x48" },
+      { url: "/favicon.svg?v=6", type: "image/svg+xml" },
+      { url: "/icon-192.png?v=6", type: "image/png", sizes: "192x192" },
     ],
-    apple: [{ url: "/apple-icon.png?v=5", sizes: "180x180" }],
+    apple: [{ url: "/apple-icon.png?v=6", sizes: "180x180" }],
   },
   manifest: "/manifest.webmanifest",
 };

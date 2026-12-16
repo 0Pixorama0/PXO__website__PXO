@@ -4,12 +4,12 @@
 // Sources:
 // - public/favicon.svg: the square mark. Drives favicon.ico and the "any"
 //   app icons, and is itself the tab icon in browsers that take SVG
-//   favicons. "PX" is drawn as shapes, not <text>, so no font is needed.
+//   favicons. "PXO" is drawn as shapes, not <text>, so no font is needed.
 // - tile: the same letters on a full-bleed gradient, for icons the OS masks
 //   into its own shape (Apple touch icon, Android maskable). The letters sit
 //   inside the central safe zone so no platform crops them.
-// - fullMark: square + ring, matching Logo.tsx's LogoMark, for logo-512.png
-//   (the JSON-LD logo), where the whole wide mark has room.
+// - fullMark: the square mark with some room around it, for logo-512.png
+//   (the JSON-LD logo).
 import sharp from "sharp";
 import { readFileSync, writeFileSync } from "fs";
 
@@ -18,23 +18,23 @@ const squareOnly = readFileSync(new URL("../public/favicon.svg", import.meta.url
 const GRAD = `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#5B2BE8"/><stop offset="1" stop-color="#C13BD2"/>
   </linearGradient>`;
-const PX = `<path fill="#fff" fill-rule="evenodd" d="M22 36h22a14.5 14.5 0 0 1 0 29h-9v21H22zM35 47v7h8.5a3.5 3.5 0 0 0 0-7z"/>
-  <path fill="#fff" d="M63 36h13.5l23.5 50H86.5zM86.5 36H100L76.5 86H63z"/>`;
+const PXO = `<path fill="#fff" fill-rule="evenodd" d="M14 36h12a14 14.5 0 0 1 0 29v21H14zM26 46.5v8h1.5a4 4 0 0 0 0-8z"/>
+  <path fill="#fff" d="M44 36h11L74 86H63zM63 36h11L55 86H44z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M78 61a15 25 0 1 0 30 0a15 25 0 1 0-30 0zM88.5 61a4.5 14 0 1 0 9 0a4.5 14 0 1 0-9 0z"/>`;
 
 /* Full-bleed tile: letters scaled to ~62% of the tile, centred. */
 const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 122 122">
   <defs>${GRAD}</defs>
   <rect width="122" height="122" fill="url(#g)"/>
-  <g transform="translate(61 61) scale(0.92) translate(-61 -61)">${PX}</g>
+  <g transform="translate(61 61) scale(0.92) translate(-61 -61)">${PXO}</g>
 </svg>`;
 
-const fullMark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 204 204">
+/* The square mark on its own, with room around it, for logo-512.png (the
+   JSON-LD logo). It already spells PXO, so the logo's ring is left off. */
+const fullMark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 150 150">
   <defs>${GRAD}</defs>
-  <g transform="translate(0,41)">
-    <rect width="122" height="122" rx="30" fill="url(#g)"/>
-    ${PX}
-    <circle cx="163" cy="61" r="27.5" stroke="#6248E8" stroke-width="13" fill="none"/>
-  </g>
+  <rect width="122" height="122" rx="30" fill="url(#g)"/>
+  ${PXO}
 </svg>`;
 
 async function png(svg, size, out) {
