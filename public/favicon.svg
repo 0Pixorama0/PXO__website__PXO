@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 122 122" width="122" height="122">
-  <!-- PXO mark, square half. Modern browsers render THIS as the actual tab
-       icon (they prefer SVG over the .ico fallback), and at that tiny
-       display size the ring reads as noise, not a shape — dropped here,
-       kept on the larger PNG icons where there's room to show it. -->
+  <!-- PXO mark, square half: the tab icon in browsers that take SVG
+       favicons. "PX" is drawn as shapes, not <text>, so it looks the same
+       everywhere (a favicon cannot load the site's web font). The ring is
+       dropped here: at 16px it reads as noise. Regenerate the PNG/ICO
+       icons with `node scripts/gen-icons.mjs` after editing. -->
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#5B2BE8"/>
@@ -10,6 +11,6 @@
     </linearGradient>
   </defs>
   <rect width="122" height="122" rx="30" fill="url(#g)"/>
-  <text x="61" y="82" text-anchor="middle" fill="#fff" font-size="57" font-weight="800"
-        letter-spacing="-2.5" font-family="Manrope, Arial, sans-serif">PX</text>
+  <path fill="#fff" fill-rule="evenodd" d="M22 36h22a14.5 14.5 0 0 1 0 29h-9v21H22zM35 47v7h8.5a3.5 3.5 0 0 0 0-7z"/>
+  <path fill="#fff" d="M63 36h13.5l23.5 50H86.5zM86.5 36H100L76.5 86H63z"/>
 </svg>

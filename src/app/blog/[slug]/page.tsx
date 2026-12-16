@@ -1,6 +1,5 @@
-import { Nav } from "@/components/Nav";
-import { Footer } from "@/components/sections/Footer";
-import { ContactBubbles } from "@/components/ContactBubbles";
+import { SiteFrame } from "@/components/home/SiteFrame";
+import b from "@/components/blog/blog.module.css";
 import { PostView } from "@/components/blog/PostView";
 import { BlogPostingJsonLd } from "@/components/JsonLd";
 import { cache } from "react";
@@ -58,12 +57,9 @@ export default async function PostPage({
   return (
     <>
       <BlogPostingJsonLd post={post} />
-      <Nav />
-      <main id="main">
+      <SiteFrame className={b.bp}>
         <PostView post={post} more={more} />
-      </main>
-      <Footer />
-      <ContactBubbles />
+      </SiteFrame>
     </>
   );
 }

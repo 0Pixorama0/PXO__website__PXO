@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Nav } from "@/components/Nav";
-import { Footer } from "@/components/sections/Footer";
-import { ContactBubbles } from "@/components/ContactBubbles";
+import { SiteFrame } from "@/components/home/SiteFrame";
+import b from "@/components/blog/blog.module.css";
 import { BlogIndex } from "@/components/blog/BlogIndex";
 import { publishedPosts } from "@/lib/posts-db";
 
@@ -26,13 +25,8 @@ export const metadata: Metadata = {
 export default async function BlogPage() {
   const posts = await publishedPosts();
   return (
-    <>
-      <Nav />
-      <main id="main">
-        <BlogIndex initial={posts} />
-      </main>
-      <Footer />
-      <ContactBubbles />
-    </>
+    <SiteFrame className={b.bp}>
+      <BlogIndex initial={posts} />
+    </SiteFrame>
   );
 }

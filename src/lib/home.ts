@@ -6,6 +6,7 @@ export const homeNav = [
   { label: "About", href: "#company" },
   { label: "Process", href: "#method" },
   { label: "Blog", href: "/blog" },
+  { label: "News", href: "/news" },
 ];
 
 /* Hero client strip. `logo` is a full lockup that stands alone; `mark` is a

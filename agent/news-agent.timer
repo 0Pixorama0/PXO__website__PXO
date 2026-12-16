@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Pixorama news agent every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+# Spread start times slightly so runs don't line up with other cron jobs.
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

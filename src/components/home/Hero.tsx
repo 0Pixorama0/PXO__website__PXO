@@ -16,7 +16,10 @@ export function Hero() {
         <i className={h.g1} />
         <i className={h.g2} />
         <i className={h.g3} />
+        <i className={h.g4} />
+        <i className={h.ring} />
         <i className={h.grid} />
+        <i className={h.fade} />
       </div>
       <div className={`${s.wrap} ${s.hin}`}>
         <div className={s.htext}>

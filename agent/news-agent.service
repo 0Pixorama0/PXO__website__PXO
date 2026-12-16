@@ -1,0 +1,14 @@
+[Unit]
+Description=Pixorama news agent (Trends + news -> Groq -> MongoDB)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Replace /var/www/pixorama with the site's folder on this VPS, and www-data
+# with the user that owns it (see README.md).
+User=www-data
+WorkingDirectory=/var/www/pixorama/agent
+EnvironmentFile=/etc/pixorama/news-agent.env
+ExecStart=/var/www/pixorama/agent/.venv/bin/python news_agent.py
+TimeoutStartSec=10min

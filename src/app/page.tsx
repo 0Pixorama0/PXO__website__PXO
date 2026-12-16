@@ -38,8 +38,8 @@ export default function Home() {
       <JsonLd />
       <HomeShell className={archivo.variable}>
         <aside aria-label="Announcement">
-          <a className={s.ann} href="https://floatmate.io">
-            New: FloatMate is live on macOS and Windows. <u>See FloatMate</u>
+          <a className={s.ann} href="https://ai.pixoramagroup.com">
+            New: PXO AI is live. Design, deploy and run AI voice and chat agents. <u>See PXO AI</u>
           </a>
         </aside>
         <Header />

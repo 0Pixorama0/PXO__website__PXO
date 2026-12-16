@@ -220,6 +220,7 @@ export function HomeFooter({ base = "" }: { base?: string }) {
               { href: "#company", label: "About" },
               { href: "#method", label: "Process" },
               { href: "/blog", label: "Blog" },
+              { href: "/news", label: "News" },
               { href: site.linkedinHref, label: "LinkedIn" },
               { href: site.instagramHref, label: "Instagram" },
               { href: "#contact", label: "Contact" },
