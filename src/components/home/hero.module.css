@@ -198,8 +198,8 @@
   from { transform: scaleX(0); }
 }
 
-/* 3D visual settles in from a slight zoom. */
-/* Short and without delay: the still image must be visible straight away. */
+/* Visual settles in from a slight zoom. Short and without delay, so the
+   picture is there straight away. */
 .root .visual {
   animation: h-vis 0.7s cubic-bezier(0.16, 1, 0.3, 1) both !important;
 }
@@ -207,5 +207,140 @@
   from {
     opacity: 0.4;
     transform: scale(0.97) translateY(10px);
+  }
+}
+
+/* ---------- hero illustration (layered, tilts in 3D) ---------- */
+.art {
+  position: absolute;
+  /* The visual box runs 9vw past the viewport; this keeps the art inside. */
+  right: 14vw;
+  top: 48%;
+  /* Sized by width (capped by the viewport height, as the figure is tall)
+     so it always stays to the right of the copy and inside the hero. */
+  width: min(44vw, 66svh, 660px);
+  aspect-ratio: 800 / 940;
+  translate: 0 -50%;
+  perspective: 1200px;
+  --rx: 0deg;
+  --ry: 0deg;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+}
+/* The whole scene swings in from a turned, lowered position. */
+.root .stage {
+  animation: h-stage 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards !important;
+}
+@keyframes h-stage {
+  from {
+    opacity: 0;
+    transform: translateY(46px) rotateY(-22deg) rotateX(10deg) scale(0.9);
+  }
+}
+/* Back plane: the developer on his platform (a cut-out, so no edges to fade). */
+.base {
+  position: absolute;
+}
+.root .base {
+  animation: h-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards !important;
+}
+@keyframes h-rise {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+}
+/* A soft violet glow under the platform, breathing slowly. */
+.pad {
+  position: absolute;
+  left: 11%;
+  top: 84%;
+  width: 62%;
+  height: 13%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(124, 58, 237, 0.42), rgba(224, 91, 208, 0.18) 60%, transparent);
+  filter: blur(8px);
+  transform: translateZ(-30px);
+}
+.root .pad {
+  animation:
+    h-pad-in 1.2s ease-out 0.3s backwards,
+    h-pad 4.5s ease-in-out 1.5s infinite !important;
+}
+@keyframes h-pad-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes h-pad {
+  50% {
+    opacity: 0.6;
+    scale: 1.06 1.1;
+  }
+}
+/* Lifted pieces sit in front of the back plane at their own depth. */
+.layer {
+  position: absolute;
+  transform: translateZ(var(--z));
+  filter: drop-shadow(0 14px 18px rgba(60, 30, 140, 0.18));
+}
+.root .layer {
+  animation: h-pop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d) backwards !important;
+}
+@keyframes h-pop {
+  from {
+    opacity: 0;
+    transform: translateZ(0) scale(0.2);
+  }
+}
+.root .launch {
+  animation: h-launch 1.3s cubic-bezier(0.16, 1, 0.3, 1) var(--d) backwards !important;
+}
+@keyframes h-launch {
+  from {
+    opacity: 0;
+    transform: translateZ(var(--z)) translate(-120%, 160%) rotate(-12deg) scale(0.6);
+  }
+}
+.bob {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.root .bob {
+  animation: h-bob var(--fd) ease-in-out var(--fo) infinite !important;
+}
+@keyframes h-bob {
+  50% {
+    transform: translateY(-9px) rotate(var(--rot));
+  }
+}
+.bob img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 920px) {
+  .art {
+    position: relative;
+    right: auto;
+    top: auto;
+    translate: none;
+    width: min(92%, 440px);
+    margin: 0 auto;
+  }
+}
+/* Reduced motion keeps the one-off entrance, as the rest of the homepage
+   does, and drops the continuous floating. */
+@media (prefers-reduced-motion: reduce) {
+  .root .bob {
+    animation: none !important;
+  }
+  .root .pad {
+    animation: h-pad-in 1.2s ease-out 0.3s backwards !important;
   }
 }

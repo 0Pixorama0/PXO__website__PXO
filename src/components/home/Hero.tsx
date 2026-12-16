@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowRight } from "../Icons";
-import { PixelField } from "./PixelField";
+import { HeroArt } from "./HeroArt";
 import { homeClients, type HomeClient } from "@/lib/home";
 import s from "./home.module.css";
 import h from "./hero.module.css";
@@ -62,7 +62,7 @@ export function Hero() {
           </div>
         </div>
       </div>
-      <PixelField />
+      <HeroArt />
       <div className={s.wrap}>
         <div className={`${s.clients} ${h.clients}`}>
           {/* Two identical runs scroll by -50% for a seamless loop; the copy

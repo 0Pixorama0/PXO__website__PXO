@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-/* Live versions of the hero sculpture and the five service illustrations. Every piece springs out and
+/* Live versions of the five service illustrations. Every piece springs out and
    floats under the cursor, like the hero blocks. One WebGL renderer draws every
    model on the list it is given and copies each result to that card's own 2D canvas, and it only runs
    while something is moving. */
@@ -152,21 +152,6 @@ export function mountServiceModels(hosts: HTMLElement[]): (() => void) | undefin
   };
 
   const build: Record<string, () => Model> = {
-    hero() {
-      const { model, add } = make([0.08, 1.68, 0.4], 4.15, 0);
-      const up: Vec = [0, 0.5, 0.1];
-      const column = add(box(1.4, 3.25, 1.4, V, 0.14), [0, 1.63, 0], { rot: [0, -0.66, 0], dir: up, tilt: 0.3 });
-      add(ball(0.74, P), [0, 3.99, 0], { on: column });
-      const blue = add(box(1.2, 1.2, 1.2, B, 0.14), [-1.75, 0.61, -0.5], { rot: [0, -0.7, 0], dir: up, tilt: 0.5 });
-      add(box(0.86, 0.86, 0.86, P, 0.11), [-1.5, 1.65, -0.5], { rot: [0, -0.3, 0], on: blue });
-      const red = add(box(1.45, 1.35, 1.45, O, 0.15), [1.6, 0.68, 0.75], { rot: [0, -0.55, 0], dir: up, tilt: 0.3 });
-      add(box(1.5, 1.5, 1.5, Y, 0.17), [1.55, 2.11, 0.7], { rot: [0, 0.12, 0], on: red });
-      add(box(0.62, 0.62, 0.62, O, 0.09), [-3.1, 0.32, -0.1], { rot: [0, 0.2, 0] });
-      add(ring(0.62, 0.23, Y), [-1.35, 0.24, 1.75]);
-      add(box(0.82, 0.82, 0.82, V, 0.1), [0.15, 0.42, 2.1], { rot: [0, 0.15, 0] });
-      add(ball(0.5, B), [1.95, 0.51, 2.35]);
-      return model;
-    },
     ai() {
       const { model, add } = make([0, 2.25, 0], 2.75, 0.12);
       const hub = add(ball(0.62, V), [0, 2.4, 0], { dir: [0, 0.25, 0.8] });

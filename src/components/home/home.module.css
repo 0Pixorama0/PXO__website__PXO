@@ -256,46 +256,6 @@
   height: 100%;
   z-index: 0;
 }
-.hp .hgl > canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  opacity: 0;
-  transition: opacity 1s var(--ease);
-  /* The scene listens on the whole hero; this must not cover the sculpture. */
-  pointer-events: none;
-}
-.hp .hgl[data-show="field"] > canvas {
-  opacity: 1;
-}
-.hp .hgl .shapes {
-  position: absolute;
-  inset: 0 6% 0 18%;
-  transition: opacity 0.6s;
-}
-.hp .hgl .shapes canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.hp .hgl[data-show="field"] .shapes {
-  opacity: 0;
-  pointer-events: none;
-}
-.hp .hgl .fb {
-  position: absolute;
-  inset: 12% 6% 18% 18%;
-  width: 76%;
-  height: 70%;
-  object-fit: contain;
-  pointer-events: none;
-  transition: opacity 0.6s;
-}
-.hp .hgl .shapes[data-ready] + .fb,
-.hp .hgl[data-show="field"] .fb {
-  opacity: 0;
-}
 .hp .hin {
   position: relative;
   z-index: 1;
@@ -419,8 +379,8 @@
     position: relative;
     right: auto;
     width: 100%;
-    height: min(92vw, 560px);
-    margin-top: -10px;
+    height: auto;
+    margin-top: 8px;
   }
   .hp .hin {
     min-height: 0;
