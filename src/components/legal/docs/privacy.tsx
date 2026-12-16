@@ -15,7 +15,9 @@ const mail = <a href={`mailto:${email}`}>{email}</a>;
 /* Hosting is Hostinger, so the Vercel analytics in layout.tsx (gated on
    process.env.VERCEL) does not run and is not described here. If the site
    moves to Vercel, add it back to this policy and the Cookie Policy. */
-const GRIEVANCE = "udesh.bhan@pixoramagroup.com";
+/* Privacy and grievance requests go to the shared company inbox, not a
+   personal address. */
+const GRIEVANCE = site.email.toLowerCase();
 const grievance = <a href={`mailto:${GRIEVANCE}`}>{GRIEVANCE}</a>;
 const sections: LegalSection[] = [
   {

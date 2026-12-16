@@ -26,7 +26,7 @@ The "Last updated" date for all four is set in `src/lib/legal.ts` (`LEGAL_UPDATE
 ## Decisions already confirmed by Pixorama
 
 - **Registered office:** 53, Roulki, Kapson House, Bakshi Nagar, Jammu, Jammu and Kashmir 180001. The policies show it as the registered office.
-- **Privacy and grievance contact:** udesh.bhan@pixoramagroup.com. General questions go to contact@pixoramagroup.com.
+- **Privacy and grievance contact:** contact@pixoramagroup.com (the shared company inbox; no personal address is published). Confirm with the reviewer that this inbox, without a named person, meets the DPDP requirement to publish the contact details of whoever answers data-protection questions.
 - **Enquiry retention:** general website enquiries and contact form submissions are kept for up to 24 months. Records from enquiries that became client relationships may be kept longer for contractual, accounting or legal purposes.
 - **Hosting:** Hostinger.
 - **Disputes:**
