@@ -593,6 +593,19 @@
 }
 
 @media (max-width: 520px) {
+  .deed li {
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .lbl {
+    font-size: 14.5px;
+    overflow-wrap: anywhere;
+  }
   .lbl small,
   .sign {
     display: none;

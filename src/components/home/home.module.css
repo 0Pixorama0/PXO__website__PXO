@@ -1600,3 +1600,68 @@
     animation: none;
   }
 }
+
+/* Footer on phones: two columns of link groups instead of one long list,
+   and links tall enough to hit with a thumb. */
+@media (max-width: 640px) {
+  .hp .fcols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 20px;
+    padding-top: 56px;
+  }
+  .hp .fcols .fb {
+    grid-column: 1 / -1;
+  }
+  .hp .fcols > div {
+    gap: 2px;
+    font-size: 14.5px;
+  }
+  .hp .fcols > div > a {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    line-height: 1.25;
+  }
+  .hp .fcols .h {
+    margin-bottom: 4px;
+  }
+  .hp .legal {
+    padding: 40px 0 28px;
+  }
+}
+@media (max-width: 520px) {
+  .hp .sct h3 {
+    font-size: clamp(30px, 9.2vw, 38px);
+    overflow-wrap: anywhere;
+  }
+}
+/* Service cards on phones: shorter pictures and tighter padding, so the five
+   cards read as a list instead of five full screens. */
+@media (max-width: 640px) {
+  .hp .grid {
+    gap: 14px;
+  }
+  .hp .svc img {
+    aspect-ratio: 16 / 10;
+  }
+  .hp .svc.wide img {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+  .hp .svc .tx,
+  .hp .svc.wide .tx {
+    padding: 0 22px 24px;
+  }
+  .hp .svc h3,
+  .hp .svc.wide h3 {
+    font-size: 24px;
+  }
+  .hp .svc p,
+  .hp .svc.wide p {
+    font-size: 15px;
+  }
+  .hp .shead {
+    margin-bottom: 32px;
+  }
+}

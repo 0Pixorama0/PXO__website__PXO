@@ -12,9 +12,23 @@ export function ContactBubbles() {
   const [shown, setShown] = useState(false);
 
   /* Hold them back until the visitor has actually started reading, so they
-     do not cover the hero on arrival. */
+     do not cover the hero on arrival. On phones the pair would sit on top of
+     the text column, so there they step aside while the reader scrolls down
+     and come back on any scroll up, or at the end of the page. */
   useEffect(() => {
-    const onScroll = () => setShown(window.scrollY > 420);
+    const narrow = window.matchMedia("(max-width: 720px)");
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const past = y > 420;
+      if (!narrow.matches) setShown(past);
+      else {
+        const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 80;
+        if (Math.abs(y - last) > 6) setShown(past && (y < last || atEnd));
+        else if (atEnd) setShown(past);
+      }
+      last = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
