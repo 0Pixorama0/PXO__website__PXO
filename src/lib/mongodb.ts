@@ -13,7 +13,12 @@ declare global {
 export async function getDb(): Promise<Db> {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is not set");
-  global._mongoClientPromise ??= new MongoClient(uri).connect().catch((err) => {
+  /* Fail fast (driver default is 30 s) so an outage costs a page a few
+     seconds before posts-db falls back, not half a minute. */
+  global._mongoClientPromise ??= new MongoClient(uri, {
+    serverSelectionTimeoutMS: 5000,
+    connectTimeoutMS: 5000,
+  }).connect().catch((err) => {
     global._mongoClientPromise = undefined;
     throw err;
   });

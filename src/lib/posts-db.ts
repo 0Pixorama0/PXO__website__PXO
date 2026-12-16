@@ -34,21 +34,49 @@ function strip(doc: PostDoc): Post {
   return rest;
 }
 
+/* Reads fall back to the built-in launch posts when the database cannot be
+   reached (MONGODB_URI unset locally, or an outage), so /blog and the posts
+   still render instead of failing with a 500. Writes still need the DB. */
+const bySeedDate = () => [...SEED].sort((a, b) => b.date.localeCompare(a.date));
+async function orSeed<T>(read: () => Promise<T>, fallback: () => T): Promise<T> {
+  try {
+    return await read();
+  } catch (err) {
+    console.error("[posts-db] database unavailable, serving built-in posts:", (err as Error).message);
+    return fallback();
+  }
+}
+
 export async function allPosts(): Promise<Post[]> {
+  return orSeed(readAllPosts, bySeedDate);
+}
+
+export async function publishedPosts(): Promise<Post[]> {
+  return orSeed(readPublishedPosts, () => bySeedDate().filter((p) => p.status === "published"));
+}
+
+export async function getPost(slug: string): Promise<Post | null> {
+  return orSeed(
+    () => readPost(slug),
+    () => SEED.find((p) => p.slug === slug) ?? null,
+  );
+}
+
+async function readAllPosts(): Promise<Post[]> {
   await ensureSeeded();
   const col = await collection();
   const docs = await col.find().sort({ date: -1 }).toArray();
   return docs.map(strip);
 }
 
-export async function publishedPosts(): Promise<Post[]> {
+async function readPublishedPosts(): Promise<Post[]> {
   await ensureSeeded();
   const col = await collection();
   const docs = await col.find({ status: "published" }).sort({ date: -1 }).toArray();
   return docs.map(strip);
 }
 
-export async function getPost(slug: string): Promise<Post | null> {
+async function readPost(slug: string): Promise<Post | null> {
   await ensureSeeded();
   const col = await collection();
   const doc = await col.findOne({ _id: slug });
