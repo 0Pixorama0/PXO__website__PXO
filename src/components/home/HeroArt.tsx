@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import s from "./home.module.css";
 import h from "./hero.module.css";
 
@@ -29,10 +30,24 @@ const LAYERS: Layer[] = [
 /* The figure itself: the source picture, 540 x 940, at x = 40. */
 const FIGURE: [number, number, number, number] = [40, 0, 540, 940];
 
+const HeroModel = dynamic(() => import("./HeroModel").then((m) => m.HeroModel), { ssr: false });
+
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
 export function HeroArt() {
   const art = useRef<HTMLDivElement>(null);
+  /* The live 3D developer, on desktops with full motion only. */
+  const [live, setLive] = useState(false);
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  useEffect(() => {
+    const ok =
+      window.matchMedia("(min-width: 921px) and (hover: hover) and (pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!ok) return;
+    const id = window.setTimeout(() => setLive(true), 900);
+    return () => window.clearTimeout(id);
+  }, []);
 
   /* Tilt toward the cursor, eased, only where there is a cursor. */
   useEffect(() => {
@@ -80,7 +95,7 @@ export function HeroArt() {
         <div className={h.stage}>
           <span className={h.pad} />
           <Image
-            className={h.base}
+            className={`${h.base} ${ready ? h.baseOff : ""}`}
             src="/img/home/hero-char/figure.webp"
             width={FIGURE[2]}
             height={FIGURE[3]}
@@ -89,6 +104,14 @@ export function HeroArt() {
             sizes="(max-width: 920px) 80vw, 520px"
             style={{ left: pct(FIGURE[0], W), top: pct(FIGURE[1], H), width: pct(FIGURE[2], W), height: pct(FIGURE[3], H) }}
           />
+          {live && (
+            <span
+              className={`${h.modelBox} ${ready ? h.modelOn : ""}`}
+              style={{ left: pct(FIGURE[0], W), top: pct(FIGURE[1], H), width: pct(FIGURE[2], W), height: pct(FIGURE[3], H) }}
+            >
+              <HeroModel onReady={onReady} />
+            </span>
+          )}
           {LAYERS.map((l, i) => {
             const [x, y, w, hh] = l.r;
             return (
