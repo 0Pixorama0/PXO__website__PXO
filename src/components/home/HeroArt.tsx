@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import s from "./home.module.css";
 import h from "./hero.module.css";
 
@@ -30,20 +29,10 @@ const LAYERS: Layer[] = [
 /* The figure itself: the source picture, 540 x 940, at x = 40. */
 const FIGURE: [number, number, number, number] = [40, 0, 540, 940];
 
-const HeroModel = dynamic(() => import("./HeroModel").then((m) => m.HeroModel), { ssr: false });
-
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
 export function HeroArt() {
   const art = useRef<HTMLDivElement>(null);
-  /* The live 3D developer, everywhere WebGL works; the picture shows meanwhile. */
-  const [live, setLive] = useState(false);
-  const [ready, setReady] = useState(false);
-  const onReady = useCallback(() => setReady(true), []);
-  useEffect(() => {
-    const id = window.setTimeout(() => setLive(true), 900);
-    return () => window.clearTimeout(id);
-  }, []);
 
   /* Tilt toward the cursor, eased, only where there is a cursor. */
   useEffect(() => {
@@ -91,7 +80,7 @@ export function HeroArt() {
         <div className={h.stage}>
           <span className={h.pad} />
           <Image
-            className={`${h.base} ${ready ? h.baseOff : ""}`}
+            className={h.base}
             src="/img/home/hero-char/figure.webp"
             width={FIGURE[2]}
             height={FIGURE[3]}
@@ -100,14 +89,6 @@ export function HeroArt() {
             sizes="(max-width: 920px) 80vw, 520px"
             style={{ left: pct(FIGURE[0], W), top: pct(FIGURE[1], H), width: pct(FIGURE[2], W), height: pct(FIGURE[3], H) }}
           />
-          {live && (
-            <span
-              className={`${h.modelBox} ${ready ? h.modelOn : ""}`}
-              style={{ left: "-10%", top: 0, width: "120%", height: "100%" }}
-            >
-              <HeroModel onReady={onReady} />
-            </span>
-          )}
           {LAYERS.map((l, i) => {
             const [x, y, w, hh] = l.r;
             return (
