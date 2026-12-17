@@ -36,15 +36,11 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
 export function HeroArt() {
   const art = useRef<HTMLDivElement>(null);
-  /* The live 3D developer, on desktops with full motion only. */
+  /* The live 3D developer, everywhere WebGL works; the picture shows meanwhile. */
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);
   const onReady = useCallback(() => setReady(true), []);
   useEffect(() => {
-    const ok =
-      window.matchMedia("(min-width: 921px) and (hover: hover) and (pointer: fine)").matches &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!ok) return;
     const id = window.setTimeout(() => setLive(true), 900);
     return () => window.clearTimeout(id);
   }, []);
@@ -107,7 +103,7 @@ export function HeroArt() {
           {live && (
             <span
               className={`${h.modelBox} ${ready ? h.modelOn : ""}`}
-              style={{ left: pct(FIGURE[0], W), top: pct(FIGURE[1], H), width: pct(FIGURE[2], W), height: pct(FIGURE[3], H) }}
+              style={{ left: "-10%", top: 0, width: "120%", height: "100%" }}
             >
               <HeroModel onReady={onReady} />
             </span>

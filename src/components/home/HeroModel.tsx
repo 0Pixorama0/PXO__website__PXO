@@ -57,7 +57,7 @@ export function HeroModel({ onReady }: { onReady: () => void }) {
     let vel = 0;
     let dragging = false;
     let lastX = 0;
-    const IDLE = 0.0035;
+    const IDLE = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.0035;
     const onDown = (e: PointerEvent) => {
       dragging = true;
       lastX = e.clientX;
@@ -101,7 +101,7 @@ export function HeroModel({ onReady }: { onReady: () => void }) {
         angle += vel;
       }
       pivot.rotation.y = angle;
-      pivot.position.y = Math.sin(t * 1.1) * 0.012;
+      pivot.position.y = IDLE ? Math.sin(t * 1.1) * 0.012 : 0;
       renderer.render(scene, camera);
     };
 
